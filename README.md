@@ -24,8 +24,8 @@ This is the R equivalent of [cuvis.python](https://github.com/cubert-hyperspectr
 ## Installation
 
 ```r
-# install.packages("remotes")
-remotes::install_github("cttir/cuvis.r")
+# install.packages("pak")
+pak::pak("CTTIR/cuvis.r")
 ```
 
 For source installation, R >= 4.1 and a C compiler are required (Rtools on
@@ -46,7 +46,7 @@ whether the SDK was linked; it does not establish runtime or calibration readine
 For real measurements, also set `CUVIS_SETTINGS` to the directory containing the
 correct factory/user calibration and provide a valid `.cu3s` recording.
 
-Initialize once per R process. Repeated initialization with the same settings is
+Initialise once per R process. Repeated initialisation with the same settings is
 safe while the SDK remains active. After `cuvis_shutdown()`, restart R before
 using the SDK again; do not unload/reload the package to restart it. Run the
 following examples in separate R sessions, or postpone shutdown until the whole
@@ -54,12 +54,12 @@ batch is finished.
 
 Exports now require a new or empty directory by default. Use `overwrite = TRUE`
 only to permit replacement deliberately. This changes the previous overwrite
-behavior. Successful export waits for the SDK flush and releases the exporter;
+behaviour. Successful export waits for the SDK flush and releases the exporter;
 flush errors propagate to the caller. Directory paths longer than the SDK's 255-byte limit are rejected.
 Use plain paths: SDK 3.6.1 lists special characters in export paths as a known
 vendor limitation. Do not use the same output directory concurrently.
 
-## Quick Start
+## Quick start
 
 ```r
 library(cuvis.r)
@@ -114,20 +114,28 @@ cuvis_shutdown()
 
 | Function | Description |
 |----------|-------------|
-| `cuvis_init()` | Initialize the CUVIS SDK |
+| `cuvis_available()` | Check if the SDK is linked |
+| `cuvis_init()` | Initialise the CUVIS SDK (once per R process) |
+| `cuvis_is_initialized()` | Check if the SDK is initialised |
+| `cuvis_version()` | SDK version |
 | `cuvis_shutdown()` | Release SDK resources |
-| `cuvis_available()` | Check if SDK is linked |
 | `cuvis_session(path)` | Load a `.cu3s` session file |
+| `cuvis_session_count(session, item_type)` | Count measurements, frames or references |
+| `cuvis_session_fps(session)` | Nominal frame rate of a session |
 | `cuvis_get_measurement(session, i)` | Extract measurement by index |
 | `cuvis_get_metadata(mesu)` | Get measurement metadata |
-| `cuvis_get_cube(mesu)` | Extract 3D data array |
-| `cuvis_get_wavelengths(mesu)` | Get wavelength vector |
 | `cuvis_processing_context(session)` | Create calibration context |
 | `cuvis_set_reference(ctx, mesu, type)` | Set dark/white reference |
+| `cuvis_has_reference(ctx, type)` | Check if a reference is set |
 | `cuvis_reprocess(ctx, mesu, mode)` | Reprocess to target level |
+| `cuvis_get_cube(mesu)` | Extract 3D data array |
+| `cuvis_get_wavelengths(mesu)` | Get wavelength vector |
 | `cuvis_export_envi(mesu, dir)` | Export to ENVI format |
 | `cuvis_export_tiff(mesu, dir)` | Export to TIFF format |
 | `cuvis_export_session(mesu, dir)` | Export to .cu3s format |
+| `cuvis_sample_data(file)` | Locate vendor sample data |
+| `cuvis_sample_session()` | Load the default sample session |
+| `cuvis_processing_modes`, `cuvis_reference_types` | SDK enumeration values |
 
 ## Integration with hyperspectR
 
@@ -140,7 +148,21 @@ library(hyperspectR)
 cube <- hs_read_cubert("measurement.cu3s")
 ```
 
-## License
+## Developer validation
+
+```sh
+python3 tools/test-configure.py
+python3 tools/test-native.py /path/to/vendor/cuvis.h
+CUVIS_STUB=1 R CMD build .
+CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.2.0.tar.gz
+```
+
+The native fixture checks memory layout, malformed buffers, lifecycle and export
+arguments with synthetic SDK responses. It does not validate vendor calibration,
+real files, runtime linking, or camera operation. See `MAINTENANCE.md` for the
+release gates and observed evidence.
+
+## Licence
 
 Apache License 2.0
 
@@ -148,7 +170,7 @@ Apache License 2.0
 
 If you use this software, please cite it as:
 
-> Heller, R. (2026). *cuvis.r: R bindings for the Cubert CUVIS hyperspectral SDK* [Computer software]. https://github.com/CTTIR/cuvis.r
+> R. Heller (2026). *cuvis.r: R bindings for the Cubert CUVIS hyperspectral SDK* [Computer software]. https://github.com/CTTIR/cuvis.r
 
 The Zenodo metadata is a draft; no published DOI is claimed.
 
@@ -176,17 +198,3 @@ Local software setup: vLLM with Python/PyTorch, plus R and RStudio.
 
 Editable R sources and regeneration instructions are in
 [tools/branding](https://github.com/CTTIR/cuvis.r/tree/main/tools/branding).
-
-## Developer validation
-
-```sh
-python3 tools/test-configure.py
-python3 tools/test-native.py /path/to/vendor/cuvis.h
-CUVIS_STUB=1 R CMD build .
-CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.2.0.tar.gz
-```
-
-The native fixture checks memory layout, malformed buffers, lifecycle and export
-arguments with synthetic SDK responses. It does not validate vendor calibration,
-real files, runtime linking, or camera operation. See `MAINTENANCE.md` for the
-release gates and observed evidence.
