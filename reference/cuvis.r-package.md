@@ -16,18 +16,18 @@ cuvis_available() returns FALSE and SDK operations are unavailable.
 
 Useful links:
 
-- <https://github.com/cttir/cuvis.r>
+- <https://github.com/CTTIR/cuvis.r>
 
 - <https://cttir.github.io/cuvis.r/>
 
-- Report bugs at <https://github.com/cttir/cuvis.r/issues>
+- Report bugs at <https://github.com/CTTIR/cuvis.r/issues>
 
 ## Author
 
 **Maintainer**: R. Heller <raban.heller@uni-ulm.de>
-()
+() \[copyright holder\]
 
 Authors:
 
 - R. Heller <raban.heller@uni-ulm.de>
- 
+  \[copyright holder\]
