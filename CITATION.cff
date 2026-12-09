@@ -9,6 +9,8 @@ authors:
   given-names: R.
 - family-names: Forstmeier
   given-names: Vinzent
+- family-names: Briegel
+  given-names: Robert
 repository-code: https://github.com/CTTIR/cuvis.r
 license: Apache-2.0
 identifiers:

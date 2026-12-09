@@ -3,7 +3,8 @@ Title: Interface to the Cubert 'CUVIS' Hyperspectral Imaging SDK
 Version: 0.2.0
 Authors@R: c(
     person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph")),
-    person("Vinzent", "Forstmeier", role = "aut")
+    person("Vinzent", "Forstmeier", role = "aut"),
+    person("Robert", "Briegel", role = "aut")
   )
 Description: Provides an interface to the Cubert 'CUVIS' C software
     development kit (SDK) for reading, processing and exporting hyperspectral
