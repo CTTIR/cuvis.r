@@ -5,6 +5,7 @@ Authors@R: c(
     person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"),
       comment = c(affiliation = "Ulm University")),
     person("Vinzent", "Forstmeier", role = "aut"),
+    person("Lars", "Anderson", role = "aut"),
     person("Robert", "Briegel", role = "aut")
   )
 Description: Provides an interface to the Cubert 'CUVIS' C software

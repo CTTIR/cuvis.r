@@ -26,6 +26,7 @@ Authors:
 \itemize{
   \item R. Heller \email{raban.heller@uni-ulm.de} (affiliation: Ulm University) [copyright holder]
   \item Vinzent Forstmeier
+  \item Lars Anderson
   \item Robert Briegel
 }
 
