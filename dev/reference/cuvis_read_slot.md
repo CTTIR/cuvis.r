@@ -5,7 +5,12 @@ untouched. Explicit modes process this fresh handle. Native stored
 values retain their encoding. The caller must qualify units before
 scaling them. Frame flags, cube quality bits and pan quality bits have
 separate meanings. Reference link fingerprints alone do not prove
-effective calibration.
+effective calibration. Use
+[`cuvis_quality()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_quality.md)
+with the corresponding quality matrix on each read. For explicit
+processing, `before$measurement_flags` retains the original word and
+`frame_flags` equals `after$measurement_flags`. Processing may clear
+warnings and change pixel values even when the mode stays the same.
 
 ## Usage
 
@@ -58,5 +63,12 @@ cuvis_read_slot(
 A list with status (ok, unavailable or missing), slot, key, values,
 wavelengths, integer quality matrix when available, frame flags, channel
 descriptors, before and after metadata, selection and provenance.
-Missing and unavailable results have NULL values. SDK failures
-propagate.
+`quality` describes the returned image. `stored_quality` retains the
+original spatial selection when available on a matching grid, otherwise
+it is `NULL`. Provenance records `stored_quality_available` and
+`stored_quality_status` ("available", "missing_plane",
+"no_stored_image", "grid_mismatch" or "not_applicable"). A sensor-only
+recording can lack a stored cube. A missing plane for an existing cube
+is unresolved evidence. Matching dimensions alone do not prove spatial
+registration. Missing and unavailable results have NULL values. SDK
+failures propagate.

@@ -54,12 +54,14 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="cuvisr-development-version">cuvis.r (development version)<a class="anchor" aria-label="anchor" href="#cuvisr-development-version"></a></h2>
-<ul><li>Index original slots and read native channels with separate frame and pixel quality fields, explicit processing and SDK provenance.</li>
-<li>Read selected rows, columns and bands without creating a full R array. Wavelength queries skip the pixel copy.</li>
-<li>Inspect session timing, original frame identifiers, references by type and auxiliary channels. Missing nominal frame rates now yield <code>NA</code>.</li>
-<li>Walk frame slots in order and catalogue companion media separately.</li>
-<li>Fix zero-band ENVI and TIFF exports by selecting all bands at unit gain. Session exports now retain processed data and can be larger.</li>
-<li>Document the SDK’s reflectance count scale and add export readback tests.</li>
+<ul><li><p>Decode measurement and image flags with <code><a href="../reference/cuvis_decode_flags.html">cuvis_decode_flags()</a></code>. Inspect named warnings and three-state support with <code><a href="../reference/cuvis_quality.html">cuvis_quality()</a></code>. A separate native policy permits descriptive checks on stored spectral values.</p></li>
+<li><p>Preserve high unsigned measurement bits exactly and reject pixel quality words outside the unsigned 16-bit range.</p></li>
+<li><p>Index original slots and read native channels with separate frame and pixel quality fields, explicit processing and SDK provenance.</p></li>
+<li><p>Read selected rows, columns and bands without creating a full R array. Wavelength queries skip the pixel copy.</p></li>
+<li><p>Inspect session timing, original frame identifiers, references by type and auxiliary channels. Missing nominal frame rates now yield <code>NA</code>.</p></li>
+<li><p>Walk frame slots in order and catalogue companion media separately.</p></li>
+<li><p>Fix zero-band ENVI and TIFF exports by selecting all bands at unit gain. Session exports now retain processed data and can be larger.</p></li>
+<li><p>Document the SDK’s reflectance count scale and add export readback tests.</p></li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.0" id="cuvisr-020">cuvis.r 0.2.0<a class="anchor" aria-label="anchor" href="#cuvisr-020"></a></h2>

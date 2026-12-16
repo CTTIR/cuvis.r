@@ -12,6 +12,7 @@
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_available.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_channels.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_dataset.html</loc></url>
+<url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_decode_flags.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_export_envi.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_export_session.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_export_tiff.html</loc></url>
@@ -24,6 +25,7 @@
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_is_initialized.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_processing_context.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_processing_modes.html</loc></url>
+<url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_quality.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_slot.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_reference_types.html</loc></url>
 <url><loc>https://cttir.github.io/cuvis.r/dev/reference/cuvis_reprocess.html</loc></url>

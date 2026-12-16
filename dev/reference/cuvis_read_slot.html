@@ -3,11 +3,19 @@
 untouched. Explicit modes process this fresh handle. Native stored values
 retain their encoding. The caller must qualify units before scaling them.
 Frame flags, cube quality bits and pan quality bits have separate meanings.
-Reference link fingerprints alone do not prove effective calibration."><meta property="og:description" content="Fetches a fresh measurement, leaving previously returned measurements
+Reference link fingerprints alone do not prove effective calibration.
+Use cuvis_quality() with the corresponding quality matrix on each read.
+For explicit processing, before$measurement_flags retains the original
+word and frame_flags equals after$measurement_flags. Processing may clear
+warnings and change pixel values even when the mode stays the same."><meta property="og:description" content="Fetches a fresh measurement, leaving previously returned measurements
 untouched. Explicit modes process this fresh handle. Native stored values
 retain their encoding. The caller must qualify units before scaling them.
 Frame flags, cube quality bits and pan quality bits have separate meanings.
-Reference link fingerprints alone do not prove effective calibration."><meta property="og:image" content="https://cttir.github.io/cuvis.r/logo.svg"><meta name="robots" content="noindex"><meta name="theme-color" content="#1565c0"><script defer data-domain="cttir.github.io/cuvis.r" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script><!-- Package browser icons -->
+Reference link fingerprints alone do not prove effective calibration.
+Use cuvis_quality() with the corresponding quality matrix on each read.
+For explicit processing, before$measurement_flags retains the original
+word and frame_flags equals after$measurement_flags. Processing may clear
+warnings and change pixel values even when the mode stays the same."><meta property="og:image" content="https://cttir.github.io/cuvis.r/logo.svg"><meta name="robots" content="noindex"><meta name="theme-color" content="#1565c0"><script defer data-domain="cttir.github.io/cuvis.r" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script><!-- Package browser icons -->
 <link rel="icon" type="image/x-icon" href="../favicon.ico?v=2d09b8c5e44c">
 <link rel="icon" type="image/png" sizes="96x96" href="../favicon-96x96.png?v=2d09b8c5e44c">
 <link rel="icon" type="image/svg+xml" sizes="any" href="../favicon.svg?v=2d09b8c5e44c">
@@ -66,7 +74,11 @@ Reference link fingerprints alone do not prove effective calibration."><meta pro
 untouched. Explicit modes process this fresh handle. Native stored values
 retain their encoding. The caller must qualify units before scaling them.
 Frame flags, cube quality bits and pan quality bits have separate meanings.
-Reference link fingerprints alone do not prove effective calibration.</p>
+Reference link fingerprints alone do not prove effective calibration.
+Use <code><a href="cuvis_quality.html">cuvis_quality()</a></code> with the corresponding quality matrix on each read.
+For explicit processing, <code>before$measurement_flags</code> retains the original
+word and <code>frame_flags</code> equals <code>after$measurement_flags</code>. Processing may clear
+warnings and change pixel values even when the mode stays the same.</p>
     </div>
 
     <div class="section level2">
@@ -116,6 +128,13 @@ Reference link fingerprints alone do not prove effective calibration.</p>
     <p>A list with status (ok, unavailable or missing), slot, key, values,
 wavelengths, integer quality matrix when available, frame flags,
 channel descriptors, before and after metadata, selection and provenance.
+<code>quality</code> describes the returned image. <code>stored_quality</code> retains the
+original spatial selection when available on a matching grid, otherwise
+it is <code>NULL</code>. Provenance records <code>stored_quality_available</code> and
+<code>stored_quality_status</code> ("available", "missing_plane", "no_stored_image",
+"grid_mismatch" or "not_applicable"). A sensor-only recording can lack a
+stored cube. A missing plane for an existing cube is unresolved evidence.
+Matching dimensions alone do not prove spatial registration.
 Missing and unavailable results have NULL values. SDK failures propagate.</p>
     </div>
 

@@ -2,15 +2,30 @@
 
 ## cuvis.r (development version)
 
+- Decode measurement and image flags with
+  [`cuvis_decode_flags()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_decode_flags.md).
+  Inspect named warnings and three-state support with
+  [`cuvis_quality()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_quality.md).
+  A separate native policy permits descriptive checks on stored spectral
+  values.
+
+- Preserve high unsigned measurement bits exactly and reject pixel
+  quality words outside the unsigned 16-bit range.
+
 - Index original slots and read native channels with separate frame and
   pixel quality fields, explicit processing and SDK provenance.
+
 - Read selected rows, columns and bands without creating a full R array.
   Wavelength queries skip the pixel copy.
+
 - Inspect session timing, original frame identifiers, references by type
   and auxiliary channels. Missing nominal frame rates now yield `NA`.
+
 - Walk frame slots in order and catalogue companion media separately.
+
 - Fix zero-band ENVI and TIFF exports by selecting all bands at unit
   gain. Session exports now retain processed data and can be larger.
+
 - Document the SDK’s reflectance count scale and add export readback
   tests.
 

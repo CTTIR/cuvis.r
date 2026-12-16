@@ -36,6 +36,10 @@ Open `.cu3s` session files and read measurements and their metadata.
   : Index Physical Acquisition Slots
 - [`cuvis_read_slot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_slot.md)
   : Read a Physical Slot Without Implicit Reprocessing
+- [`cuvis_decode_flags()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_decode_flags.md)
+  : Decode SDK quality flags without changing the source words
+- [`cuvis_quality()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_quality.md)
+  : Evaluate native or calibrated support for one measurement
 - [`cuvis_channels()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_channels.md)
   [`cuvis_read_channel()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_channels.md)
   : Inspect and read a measurement's data channels

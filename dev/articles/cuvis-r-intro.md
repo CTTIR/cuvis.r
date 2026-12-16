@@ -25,8 +25,8 @@ cuvis.r::cuvis_available()
 #> [1] FALSE
 ```
 
-The check runs with either a linked SDK or a stub build. The remaining
-examples illustrate a local SDK session and require your own recording.
+The availability and synthetic quality checks run with a linked SDK or a
+stub build. Session examples require the SDK and your own recording.
 
 ## Overview
 
@@ -107,6 +107,72 @@ if (index$status == "ok") {
 
 An unavailable cube may still have other image or calibration channels.
 The SDK may decode a full image internally even for a small request.
+
+### Keep original and effective quality separate
+
+A frame word and a local image word have different dictionaries. Decode
+`cube_info_layer` words at their original spatial positions. A single
+known local warning affects the entire spectrum. Keep pan flags on the
+pan grid. This example uses synthetic words only.
+
+``` r
+
+quality <- matrix(c(0L, 24L, 128L, NA_integer_), 2L)
+d <- cuvis.r::cuvis_decode_flags(quality, "cube")
+d$dictionary[c("bit", "reason")]
+#>   bit                         reason
+#> 1   1                overilluminated
+#> 2   2                      bad_pixel
+#> 3   4      overilluminated_reference
+#> 4   8 underflow_measurement_min_dark
+#> 5  16       underflow_white_min_dark
+#> 6  32        reference_calc_overflow
+#> 7  64                     incomplete
+d$unknown_bits
+#>      [,1] [,2]
+#> [1,]    0  128
+#> [2,]    0   NA
+strict <- cuvis.r::cuvis_quality(80L, quality)
+native <- cuvis.r::cuvis_quality(80L, quality, domain = "native")
+native$frame_reasons
+#> [1] "dark_temp"  "white_temp"
+strict$eligible
+#>       [,1]  [,2]
+#> [1,] FALSE FALSE
+#> [2,] FALSE FALSE
+native$eligible
+#>       [,1] [,2]
+#> [1,]  TRUE   NA
+#> [2,] FALSE   NA
+```
+
+Frame 80 reports both dark and white temperature mismatches. Under the
+native policy only a known clean pixel supports description of stored
+spectral numbers here. Word 24 carries both underflow warnings. Word 128
+has an unknown bit. Missing evidence stays unresolved unless a known
+exclusion applies. Keep all reasons and use only entries equal to
+`TRUE`.
+
+A new reconstruction can clear both frame and pixel warnings while
+changing the values. For recordings with a stored cube, check both sets
+of flags on a verified common grid. The reader keeps the selected
+original pixel words before invoking the SDK.
+
+``` r
+
+result <- cuvis_read_slot(session, 1L, rows = 1:4, cols = 1:4,
+                         mode = "reflectance")
+stopifnot(result$status == "ok", result$provenance$stored_quality_available,
+          !is.null(result$quality))
+original <- cuvis_quality(result$before$measurement_flags, result$stored_quality)
+effective <- cuvis_quality(result$frame_flags, result$quality)
+joint <- original$eligible & effective$eligible
+which(joint, arr.ind = TRUE)
+```
+
+These flags alone cannot establish reference identity, calibrated units
+or physiological validity. Check the sensor geometry and calibration
+records before comparing the measurements.
 
 ### Extract a Measurement
 
