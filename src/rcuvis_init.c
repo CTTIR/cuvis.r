@@ -167,6 +167,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"rcuvis_proc_clear_reference",    (DL_FUNC) &rcuvis_proc_clear_reference,    2},
     {"rcuvis_proc_has_reference",      (DL_FUNC) &rcuvis_proc_has_reference,      2},
     {"rcuvis_proc_set_args",           (DL_FUNC) &rcuvis_proc_set_args,           3},
+    {"rcuvis_proc_capable",           (DL_FUNC) &rcuvis_proc_capable,           4},
+    {"rcuvis_proc_reference",         (DL_FUNC) &rcuvis_proc_reference,         2},
+    {"rcuvis_calibration_id",         (DL_FUNC) &rcuvis_calibration_id,         2},
+    {"rcuvis_capture_capabilities",   (DL_FUNC) &rcuvis_capture_capabilities,   1},
+    {"rcuvis_aligned_quality",        (DL_FUNC) &rcuvis_aligned_quality,        4},
+    {"rcuvis_snapshot_load",          (DL_FUNC) &rcuvis_snapshot_load,          1},
     {"rcuvis_proc_apply",              (DL_FUNC) &rcuvis_proc_apply,              2},
     /* exporters */
     {"rcuvis_exporter_create_envi",    (DL_FUNC) &rcuvis_exporter_create_envi,    2},

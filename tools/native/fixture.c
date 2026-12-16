@@ -71,6 +71,11 @@ CUVIS_STATUS cuvis_measurement_get_data_image(CUVIS_MESU measurement,
         default: out->format = imbuffer_format_float; out->raw = (uint8_t*)datafloat; out->bytes = 4;
     }
     out->length = 24 * out->bytes;
+    if (scenario == 33) {
+        out->channels = 1; out->bytes = 1; out->length = 6;
+        out->format = imbuffer_format_uint8; out->raw = data8;
+        out->wavelength = NULL;
+    }
     if (scenario == 5) out->raw = NULL;
     if (scenario == 6) out->length--;
     if (scenario == 7) out->bytes = 1;
@@ -130,4 +135,42 @@ CUVIS_STATUS cuvis_measurement_get_data_sensor_info(CUVIS_MESU m, const CUVIS_CH
 }
 CUVIS_STATUS cuvis_measurement_get_data_gps(CUVIS_MESU m, const CUVIS_CHAR *key, CUVIS_GPS *out) {
     memset(out,0,sizeof(*out)); out->latitude=50; return status_ok;
+}
+
+CUVIS_STATUS cuvis_measurement_load(const CUVIS_CHAR *path, CUVIS_MESU *out) {
+    if (strcmp(path, "example.cu3")) return status_error;
+    *out = 2;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_create_from_session_file(CUVIS_SESSION_FILE session,
+    CUVIS_INT load, CUVIS_PROC_CONT *out) {
+    *out = load ? 4 : 5;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_free(CUVIS_PROC_CONT *handle) { *handle = 0; return status_ok; }
+CUVIS_STATUS cuvis_proc_cont_get_reference(CUVIS_PROC_CONT ctx, CUVIS_MESU *out,
+    CUVIS_REFERENCE_TYPE type) {
+    if (ctx != 4 || type != Reference_Dark) return status_not_available;
+    *out = 2;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_is_capable(CUVIS_PROC_CONT ctx, CUVIS_MESU measurement,
+    CUVIS_PROC_ARGS args, CUVIS_INT *out) {
+    if (args.processing_mode == Preview) return status_error;
+    *out = args.processing_mode == Cube_Raw ||
+        (args.processing_mode == Cube_Reflectance && ctx == 4 && !args.allow_recalib);
+    return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_calib_id(CUVIS_MESU m, CUVIS_CHAR *out) {
+    strcpy(out, "calibration-A");
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_get_calib_id(CUVIS_PROC_CONT ctx, CUVIS_CHAR *out) {
+    if (ctx == 5) return status_not_available;
+    strcpy(out, "calibration-A");
+    return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_capabilities(CUVIS_MESU m, CUVIS_INT *out) {
+    *out = CUVIS_MODE_CAPABILITY_PROCESSING_REQUIRE_WHITEDARK_REFLECTANCE;
+    return status_ok;
 }

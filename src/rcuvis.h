@@ -64,6 +64,13 @@ SEXP rcuvis_proc_has_reference(SEXP ctx_xp, SEXP type_int);
 SEXP rcuvis_proc_set_args(SEXP ctx_xp, SEXP mode_int, SEXP allow_recalib);
 SEXP rcuvis_proc_apply(SEXP ctx_xp, SEXP mesu_xp);
 
+SEXP rcuvis_proc_capable(SEXP ctx, SEXP measurement, SEXP mode, SEXP recalib);
+SEXP rcuvis_proc_reference(SEXP ctx, SEXP type);
+SEXP rcuvis_calibration_id(SEXP handle, SEXP context);
+SEXP rcuvis_capture_capabilities(SEXP measurement);
+SEXP rcuvis_snapshot_load(SEXP path);
+SEXP rcuvis_aligned_quality(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols);
+
 /* Exporter functions */
 SEXP rcuvis_exporter_create_envi(SEXP export_dir, SEXP permissive);
 SEXP rcuvis_exporter_create_tiff(SEXP export_dir, SEXP format_int,

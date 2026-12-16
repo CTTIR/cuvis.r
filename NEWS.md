@@ -1,5 +1,9 @@
 # cuvis.r (development version)
 
+* Open standalone measurements with `cuvis_snapshot()` and query processing
+  modes with `cuvis_can_process()`. Compare recorded references, explicit
+  context copies and capture settings with `cuvis_calibration_audit()`.
+
 * Decode measurement and image flags with `cuvis_decode_flags()`. Inspect
   named warnings and three-state support with `cuvis_quality()`. A separate
   native policy permits descriptive checks on stored spectral values.

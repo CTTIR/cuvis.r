@@ -146,7 +146,14 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
   c(ch$height[i], ch$width[i])
 }
 
-.cuvis_slot_plane <- function(m, ch, key, rows, cols) {
+.cuvis_aligned_quality <- function(m, info, rows, cols) {
+  .cuvis_sdk_call(.Call(
+    "rcuvis_aligned_quality", m$handle, info,
+    .cuvis_indices(rows, "rows"), .cuvis_indices(cols, "cols")
+  ))
+}
+
+.cuvis_slot_plane <- function(m, ch, key, rows, cols, layout = "sdk") {
   info <- switch(key, cube = "cube_info_layer", pan = "pan_info_layer", NULL)
   if (is.null(info)) return(list(status = "not_applicable"))
   img <- which(ch$key == key)
@@ -161,7 +168,11 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
       !identical(.cuvis_grid(ch, key), .cuvis_grid(ch, info))) {
     cli_abort("Quality plane is incompatible with the selected image.")
   }
-  q <- cuvis_read_channel(m, info, rows, cols)
+  q <- if (layout == "column_major") {
+    .cuvis_aligned_quality(m, info, rows, cols)
+  } else {
+    cuvis_read_channel(m, info, rows, cols)
+  }
   if (length(dim(q)) != 3L || dim(q)[3L] != 1L ||
       any(!is.finite(q) | q < 0 | q > 65535L | q != floor(q))) {
     cli_abort("Quality plane is incompatible with the selected image.")
@@ -186,6 +197,15 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
 #' @param slot One-based original physical slot, including gaps.
 #' @param mode Exact processing mode from [cuvis_reprocess()] or "stored".
 #' @param allow_recalib Permit recalibration only during explicit processing.
+#' @param quality_layout Stored quality order. The default "sdk" preserves
+#'   [cuvis_read_channel()] order. Choose "column_major" only with independent
+#'   evidence for this recording and plane. For a full SDK quality matrix
+#'   `q` it gives `t(matrix(as.vector(q), nrow = ncol(q), ncol = nrow(q)))`.
+#'   Native code computes the selected cells on the original full grid.
+#'   Spectral and pan values remain unchanged.
+#' @param effective_quality_layout Quality order after explicit processing,
+#'   independently "sdk" or "column_major". A stored read uses
+#'   `quality_layout` for both copies and requires this argument at default.
 #' @return A list with status (ok, unavailable or missing), slot, key, values,
 #'   wavelengths, integer quality matrix when available, frame flags,
 #'   channel descriptors, before and after metadata, selection and provenance.
@@ -199,13 +219,25 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
 #'   Missing and unavailable results have NULL values. SDK failures propagate.
 #' @export
 cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NULL,
-                            bands = NULL, mode = "stored", allow_recalib = FALSE) {
+                            bands = NULL, mode = "stored", allow_recalib = FALSE,
+                            quality_layout = "sdk", effective_quality_layout = "sdk") {
   .cuvis_flag(allow_recalib, "allow_recalib")
   if (!is.character(mode) || length(mode) != 1L ||
       !mode %in% c("stored", names(.proc_mode_lookup))) cli_abort("Unknown slot processing mode.")
   if (mode == "stored" && allow_recalib) cli_abort("Stored reads cannot recalibrate.")
   if (!is.character(key) || length(key) != 1L || is.na(key) || !nzchar(key)) {
     cli_abort("Supply one channel key.")
+  }
+  layout_ok <- function(x) {
+    is.character(x) && length(x) == 1L && is.null(dim(x)) &&
+      x %in% c("sdk", "column_major")
+  }
+  if (!layout_ok(quality_layout) || !layout_ok(effective_quality_layout) ||
+      (mode == "stored" && effective_quality_layout != "sdk") ||
+      (!key %in% c("cube", "pan") &&
+       (quality_layout != "sdk" || effective_quality_layout != "sdk"))) {
+    cli_abort("Invalid quality layout for this channel or processing mode.",
+              class = "cuvis_error_quality")
   }
   m <- cuvis_get_measurement(session, slot, "all_frames")
   ans <- list(status = "missing", slot = as.integer(slot), key = key, values = NULL,
@@ -217,7 +249,7 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   ans$before <- cuvis_get_metadata(m)
   if (mode != "stored") {
     original <- .cuvis_channel_index(m)
-    stored <- .cuvis_slot_plane(m, original, key, rows, cols)
+    stored <- .cuvis_slot_plane(m, original, key, rows, cols, quality_layout)
     ctx <- cuvis_processing_context(session, load_references = TRUE)
     cuvis_reprocess(ctx, m, mode = mode, allow_recalib = allow_recalib)
   }
@@ -228,12 +260,18 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   ans$channels <- ch
   ans$provenance <- .cuvis_provenance(m, ch, mode, md, allow_recalib)
   if (mode == "stored") {
-    stored <- .cuvis_slot_plane(m, ch, key, rows, cols)
+    stored <- .cuvis_slot_plane(m, ch, key, rows, cols, quality_layout)
   } else if (stored$status == "available" &&
              !identical(.cuvis_grid(original, key), .cuvis_grid(ch, key))) {
     stored <- list(status = "grid_mismatch")
   }
   ans["stored_quality"] <- list(stored$quality)
+  ans$provenance$quality_layout <- quality_layout
+  ans$provenance$effective_quality_layout <- if (mode == "stored") {
+    quality_layout
+  } else {
+    effective_quality_layout
+  }
   ans$provenance$stored_quality_status <- stored$status
   ans$provenance$stored_quality_available <- stored$status == "available"
   idx <- which(ch$key == key)
@@ -243,7 +281,11 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   }
   ans$values <- cuvis_read_channel(m, key, rows, cols, bands)
   ans["wavelengths"] <- list(attr(ans$values, "wavelengths"))
-  effective <- if (mode == "stored") stored else .cuvis_slot_plane(m, ch, key, rows, cols)
+  effective <- if (mode == "stored") {
+    stored
+  } else {
+    .cuvis_slot_plane(m, ch, key, rows, cols, effective_quality_layout)
+  }
   for (plane in list(stored$quality, effective$quality)) {
     if (!is.null(plane) && !identical(dim(plane), dim(ans$values)[1:2])) {
       cli_abort("Quality plane is incompatible with the selected image.")

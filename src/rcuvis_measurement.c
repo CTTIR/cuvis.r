@@ -143,8 +143,8 @@ SEXP rcuvis_mesu_get_cube(SEXP mesu_xp) {
     return ans;
 }
 
-SEXP rcuvis_mesu_image(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols, SEXP bands,
-                       SEXP wavelengths_only) {
+static SEXP read_image(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols, SEXP bands,
+                       SEXP wavelengths_only, int column_major) {
 #ifndef CUVIS_STUB
     CUVIS_MESU handle = (CUVIS_MESU)(intptr_t)rcuvis_get_handle(
         mesu_xp, cuvis_mesu_tag, "measurement");
@@ -160,6 +160,9 @@ SEXP rcuvis_mesu_image(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols, SEXP bands,
         buf.height > INT_MAX || buf.width > INT_MAX) {
         Rf_error("Invalid cube dimensions");
     }
+    if (column_major && (buf.channels != 1 ||
+        (strcmp(name, "cube_info_layer") && strcmp(name, "pan_info_layer"))))
+        Rf_error("Column-major alignment requires a single quality plane");
     size_t element_size;
     switch (buf.format) {
         case imbuffer_format_float: element_size = sizeof(float); break;
@@ -205,7 +208,12 @@ SEXP rcuvis_mesu_image(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols, SEXP bands,
             int x = ci ? ci[c] - 1 : c;
             for (int r = start; r < end; ++r) {
                 int y = ri ? ri[r] - 1 : r;
-                size_t src = ((size_t)y * buf.width + x) * buf.channels;
+                size_t spatial = (size_t)y * buf.width + x;
+                /* An opt-in quality layout maps the requested output position
+                   back to a source cell on the complete, uncropped grid. */
+                if (column_major)
+                    spatial = (spatial % buf.height) * buf.width + spatial / buf.height;
+                size_t src = spatial * buf.channels;
                 R_xlen_t pos = (R_xlen_t)c * nr + r;
                 for (int b = 0; b < nb; ++b) {
                     size_t k = src + (bi ? bi[b] - 1 : b);
@@ -229,6 +237,18 @@ SEXP rcuvis_mesu_image(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols, SEXP bands,
     Rf_error("cuvis.r was installed without the CUVIS SDK.");
     return R_NilValue;
 #endif
+}
+
+SEXP rcuvis_mesu_image(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols, SEXP bands,
+                       SEXP wavelengths_only) {
+    return read_image(mesu_xp, key, rows, cols, bands, wavelengths_only, 0);
+}
+
+SEXP rcuvis_aligned_quality(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols) {
+    SEXP only = PROTECT(Rf_ScalarLogical(0));
+    SEXP result = read_image(mesu_xp, key, rows, cols, R_NilValue, only, 1);
+    UNPROTECT(1);
+    return result;
 }
 
 SEXP rcuvis_mesu_deep_copy(SEXP mesu_xp) {
