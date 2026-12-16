@@ -9,6 +9,16 @@ static const char *export_directory(SEXP value) {
     }
     return dir;
 }
+
+static CUVIS_EXPORT_GENERAL_SETTINGS export_settings(const char *dir, int permissive) {
+    CUVIS_EXPORT_GENERAL_SETTINGS settings = {0};
+    strcpy(settings.export_dir, dir); /* length checked in export_directory */
+    settings.permissive = permissive;
+    /* The SDK accepts an empty selection as a successful zero-band export. */
+    strcpy(settings.pansharpening_settings.channel_selection, "all");
+    settings.pansharpening_settings.spectra_multiplier = 1.0f;
+    return settings;
+}
 #endif
 
 /* Only referenced by SDK builds; omitted from stub builds to avoid an
@@ -29,10 +39,7 @@ SEXP rcuvis_exporter_create_envi(SEXP export_dir, SEXP permissive) {
     const char *dir = export_directory(export_dir);
     int perm = rcuvis_logical(permissive, "permissive");
 
-    struct cuvis_export_general_settings_t ge;
-    memset(&ge, 0, sizeof(ge));
-    strncpy(ge.export_dir, dir, CUVIS_MAXBUF - 1);
-    ge.permissive = perm ? 1 : 0;
+    CUVIS_EXPORT_GENERAL_SETTINGS ge = export_settings(dir, perm);
 
     CUVIS_EXPORTER handle = 0;
     int status = cuvis_exporter_create_envi(&handle, ge);
@@ -53,10 +60,7 @@ SEXP rcuvis_exporter_create_tiff(SEXP export_dir, SEXP format_int,
     int comp = rcuvis_integer(compression_int, "compression");
     int perm = rcuvis_logical(permissive, "permissive");
 
-    struct cuvis_export_general_settings_t ge;
-    memset(&ge, 0, sizeof(ge));
-    strncpy(ge.export_dir, dir, CUVIS_MAXBUF - 1);
-    ge.permissive = perm ? 1 : 0;
+    CUVIS_EXPORT_GENERAL_SETTINGS ge = export_settings(dir, perm);
 
     struct cuvis_export_tiff_settings_t ts;
     memset(&ts, 0, sizeof(ts));
@@ -80,10 +84,7 @@ SEXP rcuvis_exporter_create_cube(SEXP export_dir, SEXP permissive, SEXP overwrit
     int perm = rcuvis_logical(permissive, "permissive");
     int replace = rcuvis_logical(overwrite, "overwrite");
 
-    struct cuvis_export_general_settings_t ge;
-    memset(&ge, 0, sizeof(ge));
-    strncpy(ge.export_dir, dir, CUVIS_MAXBUF - 1);
-    ge.permissive = perm ? 1 : 0;
+    CUVIS_EXPORT_GENERAL_SETTINGS ge = export_settings(dir, perm);
 
     struct cuvis_save_args_t sa;
     memset(&sa, 0, sizeof(sa));
@@ -93,6 +94,7 @@ SEXP rcuvis_exporter_create_cube(SEXP export_dir, SEXP permissive, SEXP overwrit
     sa.soft_limit = 1;
     sa.allow_drop = 0;
     sa.allow_session_file = 1;
+    sa.full_export = 1;
     sa.allow_overwrite = replace;
 
     CUVIS_EXPORTER handle = 0;

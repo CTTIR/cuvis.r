@@ -5,7 +5,9 @@
 #' @param session A cuvis_session object.
 #' @param index Integer. 1-based measurement index.
 #' @param item_type Character. Type of items to enumerate: `"no_gaps"`
-#'   (default), `"all_frames"`, or `"references"`.
+#'   (default), `"all_frames"`, or `"references"`. Some SDK versions cannot
+#'   index references beyond the frame count. Use [cuvis_get_reference()]
+#'   to retrieve a particular reference directly.
 #'
 #' @return A `cuvis_measurement` S3 object, or `NULL` if no measurement
 #'   exists at that index.
@@ -22,7 +24,7 @@
 cuvis_get_measurement <- function(session, index = 1L,
                                   item_type = "no_gaps") {
   .cuvis_check_class(session, "cuvis_session", "session")
-  if (!is.numeric(index) || length(index) != 1L || !is.finite(index) ||
+  if (!is.numeric(index) || !is.null(dim(index)) || length(index) != 1L || !is.finite(index) ||
         index != floor(index)) {
     cli_abort("index must be one finite integer.")
   }
@@ -39,7 +41,7 @@ cuvis_get_measurement <- function(session, index = 1L,
     return(NULL)
   }
   structure(
-    list(handle = handle, session_path = session$path, index = index),
+    list(handle = handle, session_path = session$path, index = index, item_type = item_type),
     class = "cuvis_measurement"
   )
 }
@@ -53,7 +55,10 @@ cuvis_get_measurement <- function(session, index = 1L,
 #' @return A named list with fields: `name`, `path`, `comment`,
 #'   `integration_time` (ms), `averages`, `distance`, `serial_number`,
 #'   `product_name`, `assembly`, `processing_mode` (integer),
-#'   `capture_time` (ms since epoch), `measurement_flags` (integer).
+#'   `capture_time` (ms since epoch), `measurement_flags` (integer),
+#'   `factory_calibration` (ms since epoch), `session_info_name`,
+#'   `session_info_session_no`, `session_info_sequence_no`,
+#'   `processing_mode_at_capture`, and `measurement_frame_id` (decimal string).
 #' @examples
 #' # Runs only where the proprietary Cubert CUVIS SDK and its sample data
 #' # are installed; elsewhere cuvis_available() is FALSE and nothing happens.

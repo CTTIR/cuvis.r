@@ -154,3 +154,28 @@ SDK. Follow the README calibration example with the correct factory calibration
 and references, use an empty export directory, and shut down only after the
 whole batch. The immediate next release action is supported-host qualification
 and comparison with vendor output; publication is not authorized by this audit.
+
+## Linux recording qualification, 2026-12-16
+
+A follow-up on Ubuntu 26.04, R 4.6.2 and the CPU SDK covered stored
+reflectance on SDK 3.5.3 and 3.6.1. On a continuous recording the two
+versions returned identical stored arrays. Explicit reflectance processing
+with the same requested mode produced different values across SDK builds.
+Independent C calls reproduced the difference. Use `cuvis_get_cube()`
+directly to preserve a stored image. Record the SDK build, mode, references
+and quality flags when recalculating. Keep the two processing histories
+separate. Matching stored values alone cannot qualify a recalibration.
+
+For each SDK upgrade, test missing nominal FPS, explicit reference types,
+frame identities and timestamps, quality layers, subsetting and all supplied
+companion exports. Compare every element to a separate SDK reader. Reopen
+each exported CU3S and check reference count, timing and cube contents.
+Independently decode the ENVI data and the main TIFF image. Testing only
+file creation previously allowed an empty spectral export to pass.
+
+Both SDK builds passed the R suite and the synthetic native checks. All
+frames on the primary SDK passed ENVI, TIFF and CU3S readback. A separate
+comparison found small differences between stored SDK data and pre-existing
+vendor exports. Preserve their provenance and avoid substituting one for
+the other. This qualification covers Linux file processing. Live camera
+acquisition and other platforms require separate checks.

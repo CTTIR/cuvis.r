@@ -73,7 +73,7 @@ void rcuvis_check_status(int status, const char *context) {
     if (status != status_ok) {
         const char *msg = cuvis_get_last_error_msg();
         if (msg && strlen(msg) > 0) {
-            Rf_error("CUVIS SDK error in %s: %s", context, msg);
+            Rf_error("CUVIS SDK error in %s (status code: %d): %s", context, status, msg);
         } else {
             Rf_error("CUVIS SDK error in %s (status code: %d)", context, status);
         }
@@ -154,6 +154,12 @@ static const R_CallMethodDef CallEntries[] = {
     {"rcuvis_mesu_get_data_count",     (DL_FUNC) &rcuvis_mesu_get_data_count,     1},
     {"rcuvis_mesu_get_cube",           (DL_FUNC) &rcuvis_mesu_get_cube,           1},
     {"rcuvis_mesu_deep_copy",          (DL_FUNC) &rcuvis_mesu_deep_copy,          1},
+    {"rcuvis_session_mode", (DL_FUNC) &rcuvis_session_mode, 1},
+    {"rcuvis_session_reference", (DL_FUNC) &rcuvis_session_reference, 2},
+    {"rcuvis_mesu_image_shape", (DL_FUNC) &rcuvis_mesu_image_shape, 2},
+    {"rcuvis_mesu_image", (DL_FUNC) &rcuvis_mesu_image, 6},
+    {"rcuvis_mesu_channels", (DL_FUNC) &rcuvis_mesu_channels, 1},
+    {"rcuvis_mesu_aux", (DL_FUNC) &rcuvis_mesu_aux, 3},
     /* processing context */
     {"rcuvis_proc_create_from_session",(DL_FUNC) &rcuvis_proc_create_from_session,2},
     {"rcuvis_proc_create_from_mesu",   (DL_FUNC) &rcuvis_proc_create_from_mesu,   2},
@@ -161,6 +167,13 @@ static const R_CallMethodDef CallEntries[] = {
     {"rcuvis_proc_clear_reference",    (DL_FUNC) &rcuvis_proc_clear_reference,    2},
     {"rcuvis_proc_has_reference",      (DL_FUNC) &rcuvis_proc_has_reference,      2},
     {"rcuvis_proc_set_args",           (DL_FUNC) &rcuvis_proc_set_args,           3},
+    {"rcuvis_proc_capable",           (DL_FUNC) &rcuvis_proc_capable,           4},
+    {"rcuvis_proc_reference",         (DL_FUNC) &rcuvis_proc_reference,         2},
+    {"rcuvis_calibration_id",         (DL_FUNC) &rcuvis_calibration_id,         2},
+    {"rcuvis_capture_capabilities",   (DL_FUNC) &rcuvis_capture_capabilities,   1},
+    {"rcuvis_aligned_quality",        (DL_FUNC) &rcuvis_aligned_quality,        4},
+    {"rcuvis_snapshot_load",          (DL_FUNC) &rcuvis_snapshot_load,          1},
+    {"rcuvis_factory_reflectance",    (DL_FUNC) &rcuvis_factory_reflectance,    2},
     {"rcuvis_proc_apply",              (DL_FUNC) &rcuvis_proc_apply,              2},
     /* exporters */
     {"rcuvis_exporter_create_envi",    (DL_FUNC) &rcuvis_exporter_create_envi,    2},

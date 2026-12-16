@@ -55,9 +55,8 @@ cuvis_processing_context <- function(base, load_references = TRUE) {
 #'   cuvis_init()
 #'   session <- cuvis_session(cuvis_sample_data("test_mesu.cu3s"))
 #'   ctx <- cuvis_processing_context(session)
-#'   refs <- cuvis_session_count(session, "references")
-#'   if (refs > 0) {
-#'     dark <- cuvis_get_measurement(session, 1, item_type = "references")
+#'   dark <- cuvis_get_reference(session, "dark")
+#'   if (!is.null(dark)) {
 #'     cuvis_set_reference(ctx, dark, type = "dark")
 #'   }
 #' }

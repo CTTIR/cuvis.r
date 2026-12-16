@@ -11,10 +11,49 @@
 
 Zenodo DOI reserved for the release: `10.5281/zenodo.21889930` (not yet published).
 
+[CTTIR](https://cttir.github.io/website/) · [Hyperspectral imaging](https://cttir.github.io/website/projects/hsi-tissue-characterization/) · [hyperloom](https://github.com/CTTIR/hyperloom)
+
 **cuvis.r** provides R bindings to the [Cubert CUVIS SDK](https://cubert-hyperspectral.com/en/knowledge/cuvis-sdk/)
 for reading, calibrating, and exporting hyperspectral data from Cubert cameras.
 
 This is the R equivalent of [cuvis.python](https://github.com/cubert-hyperspectral/cuvis.python).
+
+## Quickstart
+
+Check whether this installation can call the SDK. With a linked build,
+set `CUVIS_RECORDING` to a local recording and run this in a fresh R process.
+The first read inspects one physical slot without changing its processing mode.
+
+```r
+library(cuvis.r)
+path <- Sys.getenv("CUVIS_RECORDING")
+cuvis_available()
+if (cuvis_available() && file.exists(path)) {
+  cuvis_init()
+  tryCatch({
+    session <- cuvis_session(path)
+    index <- cuvis_slot_index(session, slots = 1L)
+    print(index[c("slot", "status", "capture_time_ms", "frame_flags")])
+    if (index$status == "ok") {
+      tile <- cuvis_read_slot(session, 1L, rows = 1L, cols = 1L)
+      print(tile$status)
+      if (tile$status == "ok") print(dim(tile$values))
+    }
+  }, finally = cuvis_shutdown())
+}
+```
+
+A missing slot or unavailable cube stays explicit. Use the channel inventory
+and quality flags to decide what can be analysed. Start a new R process after
+SDK shutdown.
+
+## Guides
+
+| Guide | What you will learn |
+|:--|:--|
+| [Read a recording](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd) | Inspect stored channels, physical slots and acquisition metadata. |
+| [Calibrate a measurement](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-calibration.Rmd) | Select reference measurements and compare raw counts with fractional reflectance. |
+| [Recorded replay](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd) | Follow original slots and their timing through a bounded sequence read. |
 
 ## Prerequisites
 
@@ -60,7 +99,11 @@ flush errors propagate to the caller. Directory paths longer than the SDK's 255-
 Use plain paths: SDK 3.6.1 lists special characters in export paths as a known
 vendor limitation. Do not use the same output directory concurrently.
 
-## Quick start
+## Explicit processing and export
+
+Use a recording with the required calibration references. This example
+requests a new reconstruction and writes an ENVI export. Run it separately
+from the stored read above.
 
 ```r
 library(cuvis.r)
@@ -88,6 +131,129 @@ cuvis_export_envi(mesu, "output/")
 
 cuvis_shutdown()
 ```
+
+## Single shots, scans and sequences
+
+Initialise once in a fresh process. Pass the original recording explicitly.
+The optional companion directory may be on another volume. It is indexed
+without copying files or opening unrelated recordings.
+
+```r
+library(cuvis.r)
+cuvis_init()
+d <- cuvis_dataset("recording.cu3s", "companions")
+d$info
+table(d$assets$role)
+
+m <- cuvis_get_measurement(d$session, 1L)
+cuvis_get_metadata(m)
+cuvis_channels(m)
+if ("cube" %in% cuvis_channels(m)$key) {
+  spectrum <- cuvis_get_cube(m, rows = 1, cols = 1)
+  wavelength_nm <- cuvis_get_wavelengths(m)
+}
+dark <- cuvis_get_reference(d$session, "dark")
+cuvis_walk(d$session, function(m, i) {
+  if (is.null(m)) return(message("Dropped slot ", i))
+  md <- cuvis_get_metadata(m)
+  print(c(slot = i, sequence = md$session_info_sequence_no,
+          time_ms = md$capture_time, flags = md$measurement_flags))
+}, item_type = "all_frames")
+cuvis_shutdown()
+```
+
+Indices are one-based in R. The SDK's sequence numbers and frame identifiers
+are preserved separately. An absent nominal frame rate yields `NA`. Use the
+original capture timestamps for elapsed time. The frame walk discards callback
+results. Avoid keeping large arrays or handles between calls. A selection
+reduces the R allocation, while the SDK can still decode an entire image.
+
+Use `cuvis_read_channel(m, key)` for listed preview, pan, quality, sensor,
+GPS or text data. Some recordings need explicit processing to produce a
+cube. A standalone calibration spectrum may have only a calibration channel.
+For recordings with more references than frames, prefer named reference
+lookup because indexed access can fail in the SDK. Review the measurement
+flags and the optional `cube_info_layer` before quantitative analysis.
+
+SDK reflectance is stored as counts. Divide by 10000 once for fractional
+reflectance and retain out-of-range values for quality review. Raw mode
+returns a reconstructed cube without reference correction. A presentation
+video has its own time base and cannot supply spectral measurements.
+
+ENVI and TIFF exports select every band at unit gain. Session export retains
+the processed cube when present and may require substantially more disk space.
+Use a new directory per exported frame. The original recording remains the
+source of session timing and reference identity.
+
+## Read quality before interpreting spectra
+
+A measurement warning applies to the frame. A `cube_info_layer` word covers
+the whole spectrum at one pixel. Use a separate `pan_info_layer` for pan
+data. These synthetic checks also work without the SDK.
+
+```r
+q <- matrix(c(0L, 24L, 128L, NA_integer_), nrow = 2L)
+cuvis_decode_flags(80L)$flags$dark_temp
+cuvis_quality(80L, q)$eligible
+native <- cuvis_quality(80L, q, domain = "native")
+native$frame_reasons
+native$eligible
+```
+
+The default blocks the frame for dark and white temperature mismatches.
+Only the zero word supports description of stored numbers under the explicit
+native policy. The combined underflow flags in 24 exclude that spectrum.
+Unknown bits and missing evidence leave support unresolved. Use only
+`TRUE` positions and retain the warnings.
+
+Processing can clear warnings and change values even within one mode.
+Compare `before$measurement_flags` and `stored_quality` with the effective
+`frame_flags` and `quality` from the same `cuvis_read_slot()` call.
+Both checks must pass. Reference identity, calibration and units still
+require separate verification.
+
+A quality grid can have the correct dimensions and the wrong spatial order.
+Verify the placement against independent evidence for the specific source.
+`cuvis_read_slot()` preserves SDK order by default. When evidence supports
+`quality_layout = "column_major"`, the reader maps stored quality on the
+full grid before window selection. A reconstructed plane requires its own
+evidence and separate `effective_quality_layout` choice. The original info
+channel remains available in SDK order through `cuvis_read_channel()`.
+
+## Recover a standalone sensor capture
+
+For a standalone `.cu3` capture with an unavailable processing context,
+`cuvis_read_snapshot()` can request reflectance from a matching factory
+definition. Supply independently verified SHA-256 values for the capture,
+factory, any TIFF fragments and the original linked dark and white files.
+The reader checks device and calibration evidence and stages the definition
+alone. It never installs replacement references. Compare the returned
+`acquisition` with `references` and retain the original and resulting flags.
+A recovered cube can still carry temperature or other calibration warnings.
+
+## Inspect the original reference context
+
+Use `cuvis_snapshot(path)` to read one standalone `.cu3` capture with its
+original fragments. For a session, audit the original slot before requesting
+a new reconstruction.
+
+```r
+if (cuvis_available() && !is.null(cuvis_sample_data("test_mesu.cu3s"))) {
+  cuvis_init()
+  session <- cuvis_sample_session()
+  check <- cuvis_calibration_audit(session, slots = 1L, verify_content = TRUE)
+  print(check$acquisition)
+  print(check$references[c("type", "content_match", "quality_match",
+                           "integration_match", "temperature_delta")])
+  print(check$capabilities)
+}
+```
+
+A positive SDK capability describes an available operation. Compare the
+recorded reference to the explicit context copy before interpreting a
+reconstruction. Check the original and resulting masks, sensor settings,
+calibration identity and the independent acquisition record. Keep unknown
+evidence unresolved. The audit never selects substitute references.
 
 ## Full Calibration Workflow
 

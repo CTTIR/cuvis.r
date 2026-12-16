@@ -119,3 +119,167 @@ SEXP rcuvis_proc_apply(SEXP ctx_xp, SEXP mesu_xp) {
 #endif
     return R_NilValue;
 }
+
+/* These probes only inspect handles. They never install a reference, set
+   context options, apply processing or write a measurement. */
+SEXP rcuvis_proc_capable(SEXP ctx, SEXP measurement, SEXP mode, SEXP recalib) {
+#ifndef CUVIS_STUB
+    CUVIS_PROC_CONT pc = (CUVIS_PROC_CONT)(intptr_t)rcuvis_get_handle(
+        ctx, cuvis_proc_tag, "processing_context");
+    CUVIS_MESU m = (CUVIS_MESU)(intptr_t)rcuvis_get_handle(
+        measurement, cuvis_mesu_tag, "measurement");
+    int requested = rcuvis_integer(mode, "mode");
+    if (requested < Cube_Raw || (requested > Cube_SpectralRadiance && requested != Preview))
+        Rf_error("Invalid processing mode");
+    CUVIS_PROC_ARGS args;
+    memset(&args, 0, sizeof(args));
+    args.processing_mode = (CUVIS_PROCESSING_MODE)requested;
+    args.allow_recalib = rcuvis_logical(recalib, "allow_recalib");
+    CUVIS_INT capable = 0;
+    int status = cuvis_proc_cont_is_capable(pc, m, args, &capable);
+    rcuvis_check_status(status, "cuvis_proc_cont_is_capable");
+    return Rf_ScalarLogical(capable != 0);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}
+
+SEXP rcuvis_proc_reference(SEXP ctx, SEXP type) {
+#ifndef CUVIS_STUB
+    CUVIS_PROC_CONT pc = (CUVIS_PROC_CONT)(intptr_t)rcuvis_get_handle(
+        ctx, cuvis_proc_tag, "processing_context");
+    int ref = rcuvis_integer(type, "type");
+    if (ref < Reference_Dark || ref > Reference_Distance) Rf_error("Invalid reference type");
+    CUVIS_MESU m = 0;
+    int status = cuvis_proc_cont_get_reference(pc, &m, (CUVIS_REFERENCE_TYPE)ref);
+    if (status == status_no_measurement || status == status_not_available) return R_NilValue;
+    rcuvis_check_status(status, "cuvis_proc_cont_get_reference");
+    extern void mesu_finalizer(SEXP xp);
+    return rcuvis_make_handle((void *)(intptr_t)m, cuvis_mesu_tag, mesu_finalizer);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}
+
+SEXP rcuvis_calibration_id(SEXP handle, SEXP context) {
+#ifndef CUVIS_STUB
+    CUVIS_CHAR id[CUVIS_MAXBUF] = {0};
+    int status, is_ctx = rcuvis_logical(context, "context");
+    if (is_ctx) {
+        CUVIS_PROC_CONT pc = (CUVIS_PROC_CONT)(intptr_t)rcuvis_get_handle(
+            handle, cuvis_proc_tag, "processing_context");
+        status = cuvis_proc_cont_get_calib_id(pc, id);
+    } else {
+        CUVIS_MESU m = (CUVIS_MESU)(intptr_t)rcuvis_get_handle(
+            handle, cuvis_mesu_tag, "measurement");
+        status = cuvis_measurement_get_calib_id(m, id);
+    }
+    if (status == status_not_available) return Rf_ScalarString(NA_STRING);
+    rcuvis_check_status(status, is_ctx ? "cuvis_proc_cont_get_calib_id" :
+                                        "cuvis_measurement_get_calib_id");
+    if (!memchr(id, 0, sizeof(id))) Rf_error("Unterminated calibration identifier");
+    return *id ? Rf_mkString(id) : Rf_ScalarString(NA_STRING);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}
+
+SEXP rcuvis_capture_capabilities(SEXP measurement) {
+#ifndef CUVIS_STUB
+    CUVIS_MESU m = (CUVIS_MESU)(intptr_t)rcuvis_get_handle(
+        measurement, cuvis_mesu_tag, "measurement");
+    CUVIS_INT bits = 0;
+    int status = cuvis_measurement_get_capabilities(m, &bits);
+    if (status == status_not_available) return Rf_ScalarInteger(NA_INTEGER);
+    rcuvis_check_status(status, "cuvis_measurement_get_capabilities");
+    return Rf_ScalarReal((double)(uint32_t)bits);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}
+
+SEXP rcuvis_snapshot_load(SEXP path) {
+#ifndef CUVIS_STUB
+    rcuvis_require_alive();
+    const char *filename = rcuvis_string(path, "path");
+    CUVIS_MESU m = 0;
+    int status = cuvis_measurement_load(filename, &m);
+    rcuvis_check_status(status, "cuvis_measurement_load");
+    extern void mesu_finalizer(SEXP xp);
+    return rcuvis_make_handle((void *)(intptr_t)m, cuvis_mesu_tag, mesu_finalizer);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}
+
+/* A factory and its context are scoped to this one private measurement.
+   Never install role replacements or permit recalibration. */
+SEXP rcuvis_factory_reflectance(SEXP measurement, SEXP directory) {
+#ifndef CUVIS_STUB
+    CUVIS_MESU m = (CUVIS_MESU)(intptr_t)rcuvis_get_handle(
+        measurement, cuvis_mesu_tag, "measurement");
+    const char *path = rcuvis_string(directory, "factory directory");
+    CUVIS_CHAR src[CUVIS_MAXBUF] = {0}, factory[CUVIS_MAXBUF] = {0},
+                context[CUVIS_MAXBUF] = {0};
+    CUVIS_CALIB cal = 0;
+    CUVIS_PROC_CONT ctx = 0;
+    CUVIS_INT capable = 0;
+    CUVIS_PROC_ARGS args;
+    memset(&args, 0, sizeof(args));
+    args.processing_mode = Cube_Reflectance;
+    int mask[2] = {0, 0}, status = status_ok;
+    const char *failed = NULL;
+#define TRY_FACTORY(call) do { status = (call); if (status != status_ok) { \
+    failed = #call; goto done; } } while (0)
+    TRY_FACTORY(cuvis_measurement_get_calib_id(m, src));
+    TRY_FACTORY(cuvis_calib_create_from_path(path, &cal));
+    TRY_FACTORY(cuvis_calib_get_id(cal, factory));
+    if (!src[0] || !memchr(src, 0, sizeof(src)) || strncmp(src, factory, sizeof(src))) {
+        failed = "Missing or mismatched factory calibration ID";
+        goto done;
+    }
+    TRY_FACTORY(cuvis_proc_cont_create_from_calib(cal, &ctx));
+    TRY_FACTORY(cuvis_proc_cont_get_calib_id(ctx, context));
+    if (strncmp(src, context, sizeof(src))) {
+        failed = "Mismatched processing context calibration ID";
+        goto done;
+    }
+    for (int pass = 0; pass <= 1; pass++) {
+        for (int k = Reference_Dark; k <= Reference_Distance; k++) {
+            CUVIS_INT present = 0;
+            TRY_FACTORY(cuvis_proc_cont_has_reference(ctx, (CUVIS_REFERENCE_TYPE)k, &present));
+            if (present) mask[pass] |= 1 << k;
+        }
+        if (pass) break;
+        if (mask[0]) {
+            failed = "Factory has explicit references outside the pinned snapshot";
+            goto done;
+        }
+        TRY_FACTORY(cuvis_proc_cont_is_capable(ctx, m, args, &capable));
+        if (!capable) {
+            failed = "SDK cannot process reflectance with this factory";
+            goto done;
+        }
+        TRY_FACTORY(cuvis_proc_cont_set_args(ctx, args));
+        TRY_FACTORY(cuvis_proc_cont_apply(ctx, m));
+    }
+done:
+#undef TRY_FACTORY
+    if (ctx) {
+        int rc = cuvis_proc_cont_free(&ctx);
+        if (!failed && rc != status_ok) failed = "Failed to release processing context";
+    }
+    if (cal) {
+        int rc = cuvis_calib_free(&cal);
+        if (!failed && rc != status_ok) failed = "Failed to release factory calibration";
+    }
+    if (failed) Rf_error("Factory processing failed: %s (status %d)", failed, status);
+    SEXP result = PROTECT(Rf_allocVector(INTSXP, 2));
+    INTEGER(result)[0] = mask[0];
+    INTEGER(result)[1] = mask[1];
+    UNPROTECT(1);
+    return result;
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}

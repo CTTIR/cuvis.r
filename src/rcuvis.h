@@ -49,6 +49,12 @@ SEXP rcuvis_mesu_get_data_count(SEXP mesu_xp);
 SEXP rcuvis_mesu_get_cube(SEXP mesu_xp);
 SEXP rcuvis_mesu_deep_copy(SEXP mesu_xp);
 
+SEXP rcuvis_session_mode(SEXP session);
+SEXP rcuvis_session_reference(SEXP session, SEXP type);
+SEXP rcuvis_mesu_image_shape(SEXP mesu, SEXP key);
+SEXP rcuvis_mesu_image(SEXP mesu, SEXP key, SEXP rows, SEXP cols, SEXP bands, SEXP wavelengths_only);
+SEXP rcuvis_mesu_channels(SEXP mesu);
+SEXP rcuvis_mesu_aux(SEXP mesu, SEXP key, SEXP type);
 /* Processing context functions */
 SEXP rcuvis_proc_create_from_session(SEXP session_xp, SEXP load_refs);
 SEXP rcuvis_proc_create_from_mesu(SEXP mesu_xp, SEXP load_refs);
@@ -57,6 +63,14 @@ SEXP rcuvis_proc_clear_reference(SEXP ctx_xp, SEXP type_int);
 SEXP rcuvis_proc_has_reference(SEXP ctx_xp, SEXP type_int);
 SEXP rcuvis_proc_set_args(SEXP ctx_xp, SEXP mode_int, SEXP allow_recalib);
 SEXP rcuvis_proc_apply(SEXP ctx_xp, SEXP mesu_xp);
+
+SEXP rcuvis_proc_capable(SEXP ctx, SEXP measurement, SEXP mode, SEXP recalib);
+SEXP rcuvis_proc_reference(SEXP ctx, SEXP type);
+SEXP rcuvis_calibration_id(SEXP handle, SEXP context);
+SEXP rcuvis_capture_capabilities(SEXP measurement);
+SEXP rcuvis_snapshot_load(SEXP path);
+SEXP rcuvis_factory_reflectance(SEXP measurement, SEXP directory);
+SEXP rcuvis_aligned_quality(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols);
 
 /* Exporter functions */
 SEXP rcuvis_exporter_create_envi(SEXP export_dir, SEXP permissive);

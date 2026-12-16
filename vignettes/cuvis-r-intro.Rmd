@@ -1,6 +1,8 @@
 ---
 title: "Getting Started with cuvis.r"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Getting Started with cuvis.r}
   %\VignetteEngine{knitr::rmarkdown}
@@ -46,6 +48,18 @@ knitr::opts_chunk$set(
   eval = FALSE
 )
 ```
+
+**CTTIR · Hyperspectral imaging** · [cuvis.r](https://github.com/CTTIR/cuvis.r) · [Suite](https://github.com/CTTIR/hyperloom)
+
+Start with the stored measurement. Check its slot, available channels and
+quality before deciding whether another reconstruction is appropriate.
+
+```{r sdk-check, eval=TRUE}
+cuvis.r::cuvis_available()
+```
+
+The availability and synthetic quality checks run with a linked SDK or a
+stub build. Session examples require the SDK and your own recording.
 
 ## Overview
 
@@ -93,6 +107,73 @@ session <- cuvis_session("path/to/measurement.cu3s")
 print(session)
 ```
 
+### Inspect a physical slot
+
+An original slot can be missing. Select it before filtering gaps, and keep
+capture time separate from the SDK frame identifier. A single-pixel window
+lets you inspect the stored spectrum without an R copy of the full cube.
+
+```{r stored-slot}
+index <- cuvis_slot_index(session, slots = 1L)
+index[c("slot", "status", "capture_time_ms", "frame_flags")]
+index$channels[[1]]
+if (index$status == "ok") {
+  tile <- cuvis_read_slot(session, 1L, rows = 1L, cols = 1L)
+  if (tile$status == "ok") {
+    tile$wavelengths
+    tile$quality
+  }
+}
+```
+
+An unavailable cube may still have other image or calibration channels.
+The SDK may decode a full image internally even for a small request.
+
+### Keep original and effective quality separate
+
+A frame word and a local image word have different dictionaries. Decode
+`cube_info_layer` words at their original spatial positions. A single
+known local warning affects the entire spectrum. Keep pan flags on the
+pan grid. This example uses synthetic words only.
+
+```{r quality-words, eval=TRUE}
+quality <- matrix(c(0L, 24L, 128L, NA_integer_), 2L)
+d <- cuvis.r::cuvis_decode_flags(quality, "cube")
+d$dictionary[c("bit", "reason")]
+d$unknown_bits
+strict <- cuvis.r::cuvis_quality(80L, quality)
+native <- cuvis.r::cuvis_quality(80L, quality, domain = "native")
+native$frame_reasons
+strict$eligible
+native$eligible
+```
+
+Frame 80 reports both dark and white temperature mismatches. Under the
+native policy only a known clean pixel supports description of stored
+spectral numbers here. Word 24 carries both underflow warnings. Word 128
+has an unknown bit. Missing evidence stays unresolved unless a known
+exclusion applies. Keep all reasons and use only entries equal to `TRUE`.
+
+A new reconstruction can clear both frame and pixel warnings while
+changing the values. For recordings with a stored cube, check both sets
+of flags on a verified common grid. The reader keeps the selected original
+pixel words before invoking the SDK.
+
+```{r quality-reprocessing}
+result <- cuvis_read_slot(session, 1L, rows = 1:4, cols = 1:4,
+                         mode = "reflectance")
+stopifnot(result$status == "ok", result$provenance$stored_quality_available,
+          !is.null(result$quality))
+original <- cuvis_quality(result$before$measurement_flags, result$stored_quality)
+effective <- cuvis_quality(result$frame_flags, result$quality)
+joint <- original$eligible & effective$eligible
+which(joint, arr.ind = TRUE)
+```
+
+These flags alone cannot establish reference identity, calibrated units
+or physiological validity. Check the sensor geometry and calibration
+records before comparing the measurements.
+
 ### Extract a Measurement
 
 Session files contain one or more measurements. Access them by index
@@ -113,7 +194,7 @@ md$serial_number
 md$product_name
 ```
 
-### Get the Data Cube
+### Request a raw reconstruction
 
 The hyperspectral data cube is returned as a 3D R array
 `[rows, cols, bands]` with wavelength metadata attached:

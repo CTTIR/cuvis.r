@@ -12,7 +12,9 @@ cuvis_get_measurement(session, index = 1L, item_type = "no_gaps")
 \item{index}{Integer. 1-based measurement index.}
 
 \item{item_type}{Character. Type of items to enumerate: \code{"no_gaps"}
-(default), \code{"all_frames"}, or \code{"references"}.}
+(default), \code{"all_frames"}, or \code{"references"}. Some SDK versions cannot
+index references beyond the frame count. Use \code{\link[=cuvis_get_reference]{cuvis_get_reference()}}
+to retrieve a particular reference directly.}
 }
 \value{
 A \code{cuvis_measurement} S3 object, or \code{NULL} if no measurement

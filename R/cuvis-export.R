@@ -29,6 +29,7 @@ cuvis_export_envi <- function(measurement, dir, permissive = TRUE,
   .cuvis_check_class(measurement, "cuvis_measurement", "measurement")
   .cuvis_flag(permissive, "permissive")
   dir <- .cuvis_export_dir(dir, overwrite)
+  cuvis_get_wavelengths(measurement)  # Require an image before opening the exporter.
   exp_handle <- .cuvis_sdk_call(.Call("rcuvis_exporter_create_envi", dir,
                                       as.logical(permissive)))
   .cuvis_export_apply(exp_handle, measurement$handle)
@@ -71,6 +72,7 @@ cuvis_export_tiff <- function(measurement, dir,
   compression <- match.arg(compression)
   .cuvis_flag(permissive, "permissive")
   dir <- .cuvis_export_dir(dir, overwrite)
+  cuvis_get_wavelengths(measurement)
   fmt_int <- cuvis_tiff_formats[[format]]
   comp_int <- cuvis_tiff_compression[[compression]]
   exp_handle <- .cuvis_sdk_call(.Call("rcuvis_exporter_create_tiff", dir,
@@ -82,7 +84,10 @@ cuvis_export_tiff <- function(measurement, dir,
 
 #' Export a Measurement to a New Session File
 #'
-#' Saves the measurement as a new `.cu3s` session file.
+#' Saves one measurement as a new `.cu3s` session file. The SDK's full
+#' export option retains the processed cube when present. This increases
+#' file size. For videos use a distinct destination per frame. The new
+#' session does not preserve the source video's nominal frame rate.
 #'
 #' @param measurement A cuvis_measurement object.
 #' @param dir Character. Output directory for the `.cu3s` file.
