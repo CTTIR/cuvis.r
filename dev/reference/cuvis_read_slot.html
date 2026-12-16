@@ -91,7 +91,9 @@ warnings and change pixel values even when the mode stays the same.</p>
 <span>  cols <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  bands <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  mode <span class="op">=</span> <span class="st">"stored"</span>,</span>
-<span>  allow_recalib <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  allow_recalib <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  quality_layout <span class="op">=</span> <span class="st">"sdk"</span>,</span>
+<span>  effective_quality_layout <span class="op">=</span> <span class="st">"sdk"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -121,6 +123,21 @@ warnings and change pixel values even when the mode stays the same.</p>
 
 <dt id="arg-allow-recalib">allow_recalib<a class="anchor" aria-label="anchor" href="#arg-allow-recalib"></a></dt>
 <dd><p>Permit recalibration only during explicit processing.</p></dd>
+
+
+<dt id="arg-quality-layout">quality_layout<a class="anchor" aria-label="anchor" href="#arg-quality-layout"></a></dt>
+<dd><p>Stored quality order. The default "sdk" preserves
+<code><a href="cuvis_channels.html">cuvis_read_channel()</a></code> order. Choose "column_major" only with independent
+evidence for this recording and plane. For a full SDK quality matrix
+<code>q</code> it gives <code>t(matrix(as.vector(q), nrow = ncol(q), ncol = nrow(q)))</code>.
+Native code computes the selected cells on the original full grid.
+Spectral and pan values remain unchanged.</p></dd>
+
+
+<dt id="arg-effective-quality-layout">effective_quality_layout<a class="anchor" aria-label="anchor" href="#arg-effective-quality-layout"></a></dt>
+<dd><p>Quality order after explicit processing,
+independently "sdk" or "column_major". A stored read uses
+<code>quality_layout</code> for both copies and requires this argument at default.</p></dd>
 
 </dl></div>
     <div class="section level2">

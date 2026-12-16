@@ -242,11 +242,28 @@
 <span><span class="va">native</span><span class="op">$</span><span class="va">eligible</span></span></code></pre></div>
 <p>The default blocks the frame for dark and white temperature mismatches. Only the zero word supports description of stored numbers under the explicit native policy. The combined underflow flags in 24 exclude that spectrum. Unknown bits and missing evidence leave support unresolved. Use only <code>TRUE</code> positions and retain the warnings.</p>
 <p>Processing can clear warnings and change values even within one mode. Compare <code>before$measurement_flags</code> and <code>stored_quality</code> with the effective <code>frame_flags</code> and <code>quality</code> from the same <code><a href="reference/cuvis_read_slot.html">cuvis_read_slot()</a></code> call. Both checks must pass. Reference identity, calibration and units still require separate verification.</p>
+<p>A quality grid can have the correct dimensions and the wrong spatial order. Verify the placement against independent evidence for the specific source. <code><a href="reference/cuvis_read_slot.html">cuvis_read_slot()</a></code> preserves SDK order by default. When evidence supports <code>quality_layout = "column_major"</code>, the reader maps stored quality on the full grid before window selection. A reconstructed plane requires its own evidence and separate <code>effective_quality_layout</code> choice. The original info channel remains available in SDK order through <code><a href="reference/cuvis_channels.html">cuvis_read_channel()</a></code>.</p>
+</div>
+<div class="section level2">
+<h2 id="inspect-the-original-reference-context">Inspect the original reference context<a class="anchor" aria-label="anchor" href="#inspect-the-original-reference-context"></a>
+</h2>
+<p>Use <code>cuvis_snapshot(path)</code> to read one standalone <code>.cu3</code> capture with its original fragments. For a session, audit the original slot before requesting a new reconstruction.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="reference/cuvis_available.html">cuvis_available</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="fu"><a href="reference/cuvis_sample_data.html">cuvis_sample_data</a></span><span class="op">(</span><span class="st">"test_mesu.cu3s"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_sample_session.html">cuvis_sample_session</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_calibration_audit.html">cuvis_calibration_audit</a></span><span class="op">(</span><span class="va">session</span>, slots <span class="op">=</span> <span class="fl">1L</span>, verify_content <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">acquisition</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">references</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"type"</span>, <span class="st">"content_match"</span>, <span class="st">"quality_match"</span>,</span>
+<span>                           <span class="st">"integration_match"</span>, <span class="st">"temperature_delta"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">capabilities</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>A positive SDK capability describes an available operation. Compare the recorded reference to the explicit context copy before interpreting a reconstruction. Check the original and resulting masks, sensor settings, calibration identity and the independent acquisition record. Keep unknown evidence unresolved. The audit never selects substitute references.</p>
 </div>
 <div class="section level2">
 <h2 id="full-calibration-workflow">Full Calibration Workflow<a class="anchor" aria-label="anchor" href="#full-calibration-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"measurement.cu3s"</span><span class="op">)</span></span>
@@ -375,7 +392,7 @@
 <h2 id="integration-with-hyperspectr">Integration with hyperspectR<a class="anchor" aria-label="anchor" href="#integration-with-hyperspectr"></a>
 </h2>
 <p>cuvis.r is designed as the I/O backend for <a href="https://github.com/CTTIR/hyperspectR" class="external-link">hyperspectR</a>:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">hyperspectR</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># hyperspectR uses cuvis.r internally for .cu3s files</span></span>
@@ -384,10 +401,10 @@
 <div class="section level2">
 <h2 id="developer-validation">Developer validation<a class="anchor" aria-label="anchor" href="#developer-validation"></a>
 </h2>
-<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="ex">python3</span> tools/test-configure.py</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a><span class="ex">python3</span> tools/test-native.py /path/to/vendor/cuvis.h</span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD build .</span>
-<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD check <span class="at">--as-cran</span> cuvis.r_0.2.0.tar.gz</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="ex">python3</span> tools/test-configure.py</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a><span class="ex">python3</span> tools/test-native.py /path/to/vendor/cuvis.h</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD build .</span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD check <span class="at">--as-cran</span> cuvis.r_0.2.0.tar.gz</span></code></pre></div>
 <p>The native fixture checks memory layout, malformed buffers, lifecycle and export arguments with synthetic SDK responses. It does not validate vendor calibration, real files, runtime linking, or camera operation. See <code>MAINTENANCE.md</code> for the release gates and observed evidence.</p>
 </div>
 <div class="section level2">

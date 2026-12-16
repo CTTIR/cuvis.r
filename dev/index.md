@@ -230,6 +230,43 @@ effective `frame_flags` and `quality` from the same
 call. Both checks must pass. Reference identity, calibration and units
 still require separate verification.
 
+A quality grid can have the correct dimensions and the wrong spatial
+order. Verify the placement against independent evidence for the
+specific source.
+[`cuvis_read_slot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_slot.md)
+preserves SDK order by default. When evidence supports
+`quality_layout = "column_major"`, the reader maps stored quality on the
+full grid before window selection. A reconstructed plane requires its
+own evidence and separate `effective_quality_layout` choice. The
+original info channel remains available in SDK order through
+[`cuvis_read_channel()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_channels.md).
+
+## Inspect the original reference context
+
+Use `cuvis_snapshot(path)` to read one standalone `.cu3` capture with
+its original fragments. For a session, audit the original slot before
+requesting a new reconstruction.
+
+``` r
+
+if (cuvis_available() && !is.null(cuvis_sample_data("test_mesu.cu3s"))) {
+  cuvis_init()
+  session <- cuvis_sample_session()
+  check <- cuvis_calibration_audit(session, slots = 1L, verify_content = TRUE)
+  print(check$acquisition)
+  print(check$references[c("type", "content_match", "quality_match",
+                           "integration_match", "temperature_delta")])
+  print(check$capabilities)
+}
+```
+
+A positive SDK capability describes an available operation. Compare the
+recorded reference to the explicit context copy before interpreting a
+reconstruction. Check the original and resulting masks, sensor settings,
+calibration identity and the independent acquisition record. Keep
+unknown evidence unresolved. The audit never selects substitute
+references.
+
 ## Full Calibration Workflow
 
 ``` r

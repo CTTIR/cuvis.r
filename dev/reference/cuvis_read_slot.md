@@ -23,7 +23,9 @@ cuvis_read_slot(
   cols = NULL,
   bands = NULL,
   mode = "stored",
-  allow_recalib = FALSE
+  allow_recalib = FALSE,
+  quality_layout = "sdk",
+  effective_quality_layout = "sdk"
 )
 ```
 
@@ -57,6 +59,22 @@ cuvis_read_slot(
 - allow_recalib:
 
   Permit recalibration only during explicit processing.
+
+- quality_layout:
+
+  Stored quality order. The default "sdk" preserves
+  [`cuvis_read_channel()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_channels.md)
+  order. Choose "column_major" only with independent evidence for this
+  recording and plane. For a full SDK quality matrix `q` it gives
+  `t(matrix(as.vector(q), nrow = ncol(q), ncol = nrow(q)))`. Native code
+  computes the selected cells on the original full grid. Spectral and
+  pan values remain unchanged.
+
+- effective_quality_layout:
+
+  Quality order after explicit processing, independently "sdk" or
+  "column_major". A stored read uses `quality_layout` for both copies
+  and requires this argument at default.
 
 ## Value
 

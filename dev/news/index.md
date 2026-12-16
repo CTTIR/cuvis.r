@@ -2,6 +2,14 @@
 
 ## cuvis.r (development version)
 
+- Open standalone measurements with
+  [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_snapshot.md)
+  and query processing modes with
+  [`cuvis_can_process()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_can_process.md).
+  Compare recorded references, explicit context copies and capture
+  settings with
+  [`cuvis_calibration_audit()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_calibration_audit.md).
+
 - Decode measurement and image flags with
   [`cuvis_decode_flags()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_decode_flags.md).
   Inspect named warnings and three-state support with

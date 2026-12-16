@@ -21,6 +21,8 @@ Open `.cu3s` session files and read measurements and their metadata.
 
 - [`cuvis_session()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_session.md)
   : Load a Cubert Session File
+- [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_snapshot.md)
+  : Open a single measurement or reference file
 - [`cuvis_dataset()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_dataset.md)
   : Open a recording and catalogue its companion files
 - [`cuvis_session_count()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_session_count.md)
@@ -54,6 +56,11 @@ Set references and reprocess a measurement to a calibration level.
 
 - [`cuvis_processing_context()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_processing_context.md)
   : Create a Processing Context for Calibration
+- [`cuvis_calibration_audit()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_calibration_audit.md)
+  : Audit acquisition settings, recorded references and processing
+  capability
+- [`cuvis_can_process()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_can_process.md)
+  : Ask the SDK whether it can process a measurement
 - [`cuvis_set_reference()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_set_reference.md)
   : Set a Calibration Reference
 - [`cuvis_has_reference()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_has_reference.md)
