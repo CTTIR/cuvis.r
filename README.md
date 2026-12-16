@@ -11,10 +11,49 @@
 
 Zenodo DOI reserved for the release: `10.5281/zenodo.21889930` (not yet published).
 
+[CTTIR](https://cttir.github.io/website/) · [Hyperspectral imaging](https://cttir.github.io/website/projects/hsi-tissue-characterization/) · [hyperloom](https://github.com/CTTIR/hyperloom)
+
 **cuvis.r** provides R bindings to the [Cubert CUVIS SDK](https://cubert-hyperspectral.com/en/knowledge/cuvis-sdk/)
 for reading, calibrating, and exporting hyperspectral data from Cubert cameras.
 
 This is the R equivalent of [cuvis.python](https://github.com/cubert-hyperspectral/cuvis.python).
+
+## Quickstart
+
+Check whether this installation can call the SDK. With a linked build,
+set `CUVIS_RECORDING` to a local recording and run this in a fresh R process.
+The first read inspects one physical slot without changing its processing mode.
+
+```r
+library(cuvis.r)
+path <- Sys.getenv("CUVIS_RECORDING")
+cuvis_available()
+if (cuvis_available() && file.exists(path)) {
+  cuvis_init()
+  tryCatch({
+    session <- cuvis_session(path)
+    index <- cuvis_slot_index(session, slots = 1L)
+    print(index[c("slot", "status", "capture_time_ms", "frame_flags")])
+    if (index$status == "ok") {
+      tile <- cuvis_read_slot(session, 1L, rows = 1L, cols = 1L)
+      print(tile$status)
+      if (tile$status == "ok") print(dim(tile$values))
+    }
+  }, finally = cuvis_shutdown())
+}
+```
+
+A missing slot or unavailable cube stays explicit. Use the channel inventory
+and quality flags to decide what can be analysed. Start a new R process after
+SDK shutdown.
+
+## Guides
+
+| Guide | What you will learn |
+|:--|:--|
+| [Read a recording](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd) | Inspect stored channels, physical slots and acquisition metadata. |
+| [Calibrate a measurement](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-calibration.Rmd) | Select reference measurements and compare raw counts with fractional reflectance. |
+| [Recorded replay](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd) | Follow original slots and their timing through a bounded sequence read. |
 
 ## Prerequisites
 
@@ -60,7 +99,11 @@ flush errors propagate to the caller. Directory paths longer than the SDK's 255-
 Use plain paths: SDK 3.6.1 lists special characters in export paths as a known
 vendor limitation. Do not use the same output directory concurrently.
 
-## Quick start
+## Explicit processing and export
+
+Use a recording with the required calibration references. This example
+requests a new reconstruction and writes an ENVI export. Run it separately
+from the stored read above.
 
 ```r
 library(cuvis.r)

@@ -1,6 +1,8 @@
 ---
 title: "Calibration Workflow with cuvis.r"
-output: rmarkdown::html_vignette
+output:
+  rmarkdown::html_vignette:
+    css: hsi-vignette.css
 vignette: >
   %\VignetteIndexEntry{Calibration Workflow with cuvis.r}
   %\VignetteEngine{knitr::rmarkdown}
@@ -47,6 +49,14 @@ knitr::opts_chunk$set(
 )
 ```
 
+**CTTIR · Hyperspectral imaging** · [cuvis.r](https://github.com/CTTIR/cuvis.r) · [Suite](https://github.com/CTTIR/hyperloom)
+
+Use this workflow when a new reconstruction is justified. First inspect
+the stored mode, original slot and quality as shown in the
+[recording guide](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd).
+The following commands require your own recording, matching references
+and a linked SDK. They are shown without running the vendor pipeline.
+
 ## Overview
 
 This vignette demonstrates the full calibration pipeline for Cubert
@@ -61,7 +71,7 @@ several stages:
 1. **Raw** -- unprocessed sensor readout
 2. **Dark subtract** -- dark current noise removed
 3. **Spectral radiance** -- calibrated to physical units (W/m^2/sr/nm)
-4. **Reflectance** -- normalised by white reference (values 0--1)
+4. **Reflectance** -- normalised by a white reference. Preserve excursions outside the nominal range for review.
 
 ## Step-by-Step Workflow
 
@@ -132,7 +142,7 @@ cube_raw <- cuvis_get_cube(mesu_raw)
 
 # Compare a single pixel spectrum
 pixel_raw <- cube_raw[50, 50, ]
-pixel_ref <- cube[50, 50, ]
+pixel_ref <- fraction[50, 50, ]
 wavelengths <- attr(cube, "wavelengths")
 
 # Raw counts and reflectance have different units, so each gets its own
@@ -142,7 +152,7 @@ plot(wavelengths, pixel_raw, type = "l", lwd = 2, col = "#D55E00",
      xlab = "Wavelength (nm)", ylab = "Raw signal (counts)",
      main = "Raw")
 plot(wavelengths, pixel_ref, type = "l", lwd = 2, col = "#0072B2",
-     xlab = "Wavelength (nm)", ylab = "Reflectance",
+     xlab = "Wavelength (nm)", ylab = "Reflectance fraction",
      main = "Reflectance")
 par(op)
 ```
