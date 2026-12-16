@@ -81,8 +81,18 @@ CUVIS_STATUS cuvis_measurement_get_data_image(CUVIS_MESU measurement,
     if (scenario == 12) { out->width = 100000; out->height = 100000; }
     return status_ok;
 }
-CUVIS_MESU_METADATA *cuvis_mesu_metadata_allocate(void) { abort(); }
-void cuvis_mesu_metadata_free(CUVIS_MESU_METADATA *metadata) { abort(); }
+CUVIS_MESU_METADATA *cuvis_mesu_metadata_allocate(void) {
+    return calloc(1, sizeof(CUVIS_MESU_METADATA));
+}
+void cuvis_mesu_metadata_free(CUVIS_MESU_METADATA *metadata) { free(metadata); }
+CUVIS_STATUS cuvis_measurement_get_metadata(CUVIS_MESU measurement, CUVIS_MESU_METADATA *out) {
+    switch (scenario) {
+        case 31: out->measurement_flags = 0x80000000u; break;
+        case 32: out->measurement_flags = UINT32_MAX; break;
+        default: out->measurement_flags = 80u;
+    }
+    return status_ok;
+}
 
 CUVIS_STATUS cuvis_session_file_get_fps(CUVIS_SESSION_FILE session, double *out) {
     if (scenario == 13) return status_not_available;

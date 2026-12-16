@@ -32,6 +32,13 @@ cuvis_read_slot(
 A list with status (ok, unavailable or missing), slot, key, values,
 wavelengths, integer quality matrix when available, frame flags,
 channel descriptors, before and after metadata, selection and provenance.
+\code{quality} describes the returned image. \code{stored_quality} retains the
+original spatial selection when available on a matching grid, otherwise
+it is \code{NULL}. Provenance records \code{stored_quality_available} and
+\code{stored_quality_status} ("available", "missing_plane", "no_stored_image",
+"grid_mismatch" or "not_applicable"). A sensor-only recording can lack a
+stored cube. A missing plane for an existing cube is unresolved evidence.
+Matching dimensions alone do not prove spatial registration.
 Missing and unavailable results have NULL values. SDK failures propagate.
 }
 \description{
@@ -40,4 +47,8 @@ untouched. Explicit modes process this fresh handle. Native stored values
 retain their encoding. The caller must qualify units before scaling them.
 Frame flags, cube quality bits and pan quality bits have separate meanings.
 Reference link fingerprints alone do not prove effective calibration.
+Use \code{\link[=cuvis_quality]{cuvis_quality()}} with the corresponding quality matrix on each read.
+For explicit processing, \code{before$measurement_flags} retains the original
+word and \code{frame_flags} equals \code{after$measurement_flags}. Processing may clear
+warnings and change pixel values even when the mode stays the same.
 }

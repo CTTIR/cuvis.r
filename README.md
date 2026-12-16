@@ -185,6 +185,33 @@ the processed cube when present and may require substantially more disk space.
 Use a new directory per exported frame. The original recording remains the
 source of session timing and reference identity.
 
+## Read quality before interpreting spectra
+
+A measurement warning applies to the frame. A `cube_info_layer` word covers
+the whole spectrum at one pixel. Use a separate `pan_info_layer` for pan
+data. These synthetic checks also work without the SDK.
+
+```r
+q <- matrix(c(0L, 24L, 128L, NA_integer_), nrow = 2L)
+cuvis_decode_flags(80L)$flags$dark_temp
+cuvis_quality(80L, q)$eligible
+native <- cuvis_quality(80L, q, domain = "native")
+native$frame_reasons
+native$eligible
+```
+
+The default blocks the frame for dark and white temperature mismatches.
+Only the zero word supports description of stored numbers under the explicit
+native policy. The combined underflow flags in 24 exclude that spectrum.
+Unknown bits and missing evidence leave support unresolved. Use only
+`TRUE` positions and retain the warnings.
+
+Processing can clear warnings and change values even within one mode.
+Compare `before$measurement_flags` and `stored_quality` with the effective
+`frame_flags` and `quality` from the same `cuvis_read_slot()` call.
+Both checks must pass. Reference identity, calibration and units still
+require separate verification.
+
 ## Full Calibration Workflow
 
 ```r

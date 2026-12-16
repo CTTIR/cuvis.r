@@ -78,7 +78,10 @@ SEXP rcuvis_mesu_get_metadata(SEXP mesu_xp) {
     SET_VECTOR_ELT(result, 10, Rf_ScalarReal((double)md->capture_time));
 
     SET_STRING_ELT(names, 11, Rf_mkChar("measurement_flags"));
-    SET_VECTOR_ELT(result, 11, Rf_ScalarInteger((int)md->measurement_flags));
+    /* CUVIS_FLAGS is uint32_t. The top bit must not become R's NA_INTEGER. */
+    SET_VECTOR_ELT(result, 11, md->measurement_flags <= INT_MAX
+        ? Rf_ScalarInteger((int)md->measurement_flags)
+        : Rf_ScalarReal((double)md->measurement_flags));
 
     SET_STRING_ELT(names, 12, Rf_mkChar("factory_calibration"));
     SET_VECTOR_ELT(result, 12, Rf_ScalarReal(md->factory_calibration));

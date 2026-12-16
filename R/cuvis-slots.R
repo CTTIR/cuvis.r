@@ -141,6 +141,34 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
        cacheable = identical(mode, "stored"))
 }
 
+.cuvis_grid <- function(ch, key) {
+  i <- ch$key == key
+  c(ch$height[i], ch$width[i])
+}
+
+.cuvis_slot_plane <- function(m, ch, key, rows, cols) {
+  info <- switch(key, cube = "cube_info_layer", pan = "pan_info_layer", NULL)
+  if (is.null(info)) return(list(status = "not_applicable"))
+  img <- which(ch$key == key)
+  if (!length(img) || (length(img) == 1L && is.na(ch$bands[img]))) {
+    return(list(status = "no_stored_image"))
+  }
+  at <- which(ch$key == info)
+  if (!length(at) || (length(at) == 1L && is.na(ch$bands[at]))) {
+    return(list(status = "missing_plane"))
+  }
+  if (length(img) != 1L || length(at) != 1L || ch$bands[at] != 1L ||
+      !identical(.cuvis_grid(ch, key), .cuvis_grid(ch, info))) {
+    cli_abort("Quality plane is incompatible with the selected image.")
+  }
+  q <- cuvis_read_channel(m, info, rows, cols)
+  if (length(dim(q)) != 3L || dim(q)[3L] != 1L ||
+      any(!is.finite(q) | q < 0 | q > 65535L | q != floor(q))) {
+    cli_abort("Quality plane is incompatible with the selected image.")
+  }
+  list(status = "available", quality = matrix(as.integer(q), nrow(q), ncol(q)))
+}
+
 #' Read a Physical Slot Without Implicit Reprocessing
 #'
 #' Fetches a fresh measurement, leaving previously returned measurements
@@ -148,6 +176,10 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
 #' retain their encoding. The caller must qualify units before scaling them.
 #' Frame flags, cube quality bits and pan quality bits have separate meanings.
 #' Reference link fingerprints alone do not prove effective calibration.
+#' Use [cuvis_quality()] with the corresponding quality matrix on each read.
+#' For explicit processing, `before$measurement_flags` retains the original
+#' word and `frame_flags` equals `after$measurement_flags`. Processing may clear
+#' warnings and change pixel values even when the mode stays the same.
 #'
 #' @inheritParams cuvis_read_channel
 #' @param session An open [cuvis_session()].
@@ -157,6 +189,13 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
 #' @return A list with status (ok, unavailable or missing), slot, key, values,
 #'   wavelengths, integer quality matrix when available, frame flags,
 #'   channel descriptors, before and after metadata, selection and provenance.
+#'   `quality` describes the returned image. `stored_quality` retains the
+#'   original spatial selection when available on a matching grid, otherwise
+#'   it is `NULL`. Provenance records `stored_quality_available` and
+#'   `stored_quality_status` ("available", "missing_plane", "no_stored_image",
+#'   "grid_mismatch" or "not_applicable"). A sensor-only recording can lack a
+#'   stored cube. A missing plane for an existing cube is unresolved evidence.
+#'   Matching dimensions alone do not prove spatial registration.
 #'   Missing and unavailable results have NULL values. SDK failures propagate.
 #' @export
 cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NULL,
@@ -172,10 +211,13 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   ans <- list(status = "missing", slot = as.integer(slot), key = key, values = NULL,
               wavelengths = NULL, quality = NULL, frame_flags = NA_integer_,
               before = NULL, after = NULL, channels = NULL, provenance = NULL,
-              selection = list(rows = rows, cols = cols, bands = bands))
+              selection = list(rows = rows, cols = cols, bands = bands),
+              stored_quality = NULL)
   if (is.null(m)) return(ans)
   ans$before <- cuvis_get_metadata(m)
   if (mode != "stored") {
+    original <- .cuvis_channel_index(m)
+    stored <- .cuvis_slot_plane(m, original, key, rows, cols)
     ctx <- cuvis_processing_context(session, load_references = TRUE)
     cuvis_reprocess(ctx, m, mode = mode, allow_recalib = allow_recalib)
   }
@@ -185,6 +227,15 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   ch <- .cuvis_channel_index(m)
   ans$channels <- ch
   ans$provenance <- .cuvis_provenance(m, ch, mode, md, allow_recalib)
+  if (mode == "stored") {
+    stored <- .cuvis_slot_plane(m, ch, key, rows, cols)
+  } else if (stored$status == "available" &&
+             !identical(.cuvis_grid(original, key), .cuvis_grid(ch, key))) {
+    stored <- list(status = "grid_mismatch")
+  }
+  ans["stored_quality"] <- list(stored$quality)
+  ans$provenance$stored_quality_status <- stored$status
+  ans$provenance$stored_quality_available <- stored$status == "available"
   idx <- which(ch$key == key)
   if (!length(idx) || (length(idx) == 1L && ch$type[idx] == "image" && is.na(ch$bands[idx]))) {
     ans$status <- "unavailable"
@@ -192,15 +243,13 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   }
   ans$values <- cuvis_read_channel(m, key, rows, cols, bands)
   ans["wavelengths"] <- list(attr(ans$values, "wavelengths"))
-  quality_key <- switch(key, cube = "cube_info_layer", pan = "pan_info_layer", NULL)
-  if (length(quality_key) && quality_key %in% ch$key) {
-    q <- cuvis_read_channel(m, quality_key, rows, cols)
-    if (!identical(dim(q), c(dim(ans$values)[1:2], 1L)) ||
-        any(!is.finite(q) | q < 0 | q > .Machine$integer.max | q != floor(q))) {
+  effective <- if (mode == "stored") stored else .cuvis_slot_plane(m, ch, key, rows, cols)
+  for (plane in list(stored$quality, effective$quality)) {
+    if (!is.null(plane) && !identical(dim(plane), dim(ans$values)[1:2])) {
       cli_abort("Quality plane is incompatible with the selected image.")
     }
-    ans$quality <- matrix(as.integer(q), nrow(q), ncol(q))
   }
+  ans["quality"] <- list(effective$quality)
   ans$status <- "ok"
   ans
 }

@@ -18,6 +18,12 @@ for (value in list(character(), NA_character_, 1L, c("1", "2"))) {
 call("init", tempdir())
 ok(identical(call("version"), "synthetic-sdk"))
 fails(call("init", tempdir()), "only once")
+for (i in 1:3) {
+  session <- call("session_load", as.character(i + 29L))
+  m <- call("session_get_mesu", session, 0L, 0L)
+  flags <- call("mesu_get_metadata", m)$measurement_flags
+  ok(identical(flags, list(80L, 2^31, 2^32 - 1)[[i]]))
+}
 session <- call("session_load", "13")
 ok(identical(call("session_get_fps", session), NA_real_))
 ok(identical(call("session_get_hash", session), NA_character_))

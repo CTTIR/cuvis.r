@@ -30,6 +30,8 @@ reference:
       - cuvis_walk
       - cuvis_slot_index
       - cuvis_read_slot
+      - cuvis_decode_flags
+      - cuvis_quality
       - cuvis_channels
       - cuvis_get_measurement
       - cuvis_get_metadata

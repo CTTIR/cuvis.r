@@ -1,5 +1,11 @@
 # cuvis.r (development version)
 
+* Decode measurement and image flags with `cuvis_decode_flags()`. Inspect
+  named warnings and three-state support with `cuvis_quality()`. A separate
+  native policy permits descriptive checks on stored spectral values.
+* Preserve high unsigned measurement bits exactly and reject pixel quality
+  words outside the unsigned 16-bit range.
+
 * Index original slots and read native channels with separate frame and pixel
   quality fields, explicit processing and SDK provenance.
 * Read selected rows, columns and bands without creating a full R array.
