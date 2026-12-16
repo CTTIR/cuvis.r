@@ -17,7 +17,8 @@
 <link href="deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Interface to the Cubert CUVIS Hyperspectral Imaging SDK">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="Interface to the Cubert CUVIS Hyperspectral Imaging SDK">
 <meta name="description" content="Provides an interface to the Cubert CUVIS C software development kit (SDK) for reading, processing and exporting hyperspectral imaging data recorded with Cubert snapshot cameras. It supports loading proprietary .cu3s session files, applying the full calibration pipeline (dark subtraction, white reference normalisation, spectral radiance, reflectance) and exporting to standard formats (ENVI, TIFF). The interface mirrors the API of cuvis.python &lt;https://github.com/cubert-hyperspectral/cuvis.python&gt;. The CUVIS SDK is not distributed with this package and must be installed separately; without it the package installs in a stub mode in which cuvis_available() returns FALSE and SDK operations are unavailable.">
 <meta property="og:description" content="Provides an interface to the Cubert CUVIS C software development kit (SDK) for reading, processing and exporting hyperspectral imaging data recorded with Cubert snapshot cameras. It supports loading proprietary .cu3s session files, applying the full calibration pipeline (dark subtraction, white reference normalisation, spectral radiance, reflectance) and exporting to standard formats (ENVI, TIFF). The interface mirrors the API of cuvis.python &lt;https://github.com/cubert-hyperspectral/cuvis.python&gt;. The CUVIS SDK is not distributed with this package and must be installed separately; without it the package installs in a stub mode in which cuvis_available() returns FALSE and SDK operations are unavailable.">
 <meta property="og:image" content="https://cttir.github.io/cuvis.r/logo.svg">
@@ -89,8 +90,60 @@
 <!-- badges: start -->
 
 <p>Zenodo DOI reserved for the release: <code>10.5281/zenodo.21889930</code> (not yet published).</p>
+<p><a href="https://cttir.github.io/website/" class="external-link">CTTIR</a> · <a href="https://cttir.github.io/website/projects/hsi-tissue-characterization/" class="external-link">Hyperspectral imaging</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">hyperloom</a></p>
 <p><strong>cuvis.r</strong> provides R bindings to the <a href="https://cubert-hyperspectral.com/en/knowledge/cuvis-sdk/" class="external-link">Cubert CUVIS SDK</a> for reading, calibrating, and exporting hyperspectral data from Cubert cameras.</p>
 <p>This is the R equivalent of <a href="https://github.com/cubert-hyperspectral/cuvis.python" class="external-link">cuvis.python</a>.</p>
+<div class="section level2">
+<h2 id="quickstart">Quickstart<a class="anchor" aria-label="anchor" href="#quickstart"></a>
+</h2>
+<p>Check whether this installation can call the SDK. With a linked build, set <code>CUVIS_RECORDING</code> to a local recording and run this in a fresh R process. The first read inspects one physical slot without changing its processing mode.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a></span><span class="op">)</span></span>
+<span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"CUVIS_RECORDING"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/cuvis_available.html">cuvis_available</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="reference/cuvis_available.html">cuvis_available</a></span><span class="op">(</span><span class="op">)</span> <span class="op">&amp;&amp;</span> <span class="fu"><a href="https://rdrr.io/r/base/files.html" class="external-link">file.exists</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
+<span>  <span class="kw"><a href="https://rdrr.io/r/base/conditions.html" class="external-link">tryCatch</a></span><span class="op">(</span><span class="op">{</span></span>
+<span>    <span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
+<span>    <span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_slot_index.html">cuvis_slot_index</a></span><span class="op">(</span><span class="va">session</span>, slots <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">index</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slot"</span>, <span class="st">"status"</span>, <span class="st">"capture_time_ms"</span>, <span class="st">"frame_flags"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="va">index</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>      <span class="va">tile</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_read_slot.html">cuvis_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, rows <span class="op">=</span> <span class="fl">1L</span>, cols <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span>      <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">tile</span><span class="op">$</span><span class="va">status</span><span class="op">)</span></span>
+<span>      <span class="kw">if</span> <span class="op">(</span><span class="va">tile</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">tile</span><span class="op">$</span><span class="va">values</span><span class="op">)</span><span class="op">)</span></span>
+<span>    <span class="op">}</span></span>
+<span>  <span class="op">}</span>, finally <span class="op">=</span> <span class="fu"><a href="reference/cuvis_shutdown.html">cuvis_shutdown</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>A missing slot or unavailable cube stays explicit. Use the channel inventory and quality flags to decide what can be analysed. Start a new R process after SDK shutdown.</p>
+</div>
+<div class="section level2">
+<h2 id="guides">Guides<a class="anchor" aria-label="anchor" href="#guides"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th align="left">Guide</th>
+<th align="left">What you will learn</th>
+</tr></thead>
+<tbody>
+<tr>
+<td align="left"><a href="https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd" class="external-link">Read a recording</a></td>
+<td align="left">Inspect stored channels, physical slots and acquisition metadata.</td>
+</tr>
+<tr>
+<td align="left"><a href="https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-calibration.Rmd" class="external-link">Calibrate a measurement</a></td>
+<td align="left">Select reference measurements and compare raw counts with fractional reflectance.</td>
+</tr>
+<tr>
+<td align="left"><a href="https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd" class="external-link">Recorded replay</a></td>
+<td align="left">Follow original slots and their timing through a bounded sequence read.</td>
+</tr>
+</tbody>
+</table>
+</div>
 <div class="section level2">
 <h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
 </h2>
@@ -105,20 +158,21 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"CTTIR/cuvis.r"</span><span class="op">)</span></span></code></pre></div>
 <p>For source installation, R &gt;= 4.1 and a C compiler are required (Rtools on Windows, command-line developer tools on macOS). Set <code>CUVIS_SDK</code> to the SDK installation root before installation; both <code>cuvis.h</code> and a matching library must be present. On Windows, also put the SDK’s runtime <code>bin</code> directory on <code>PATH</code> <strong>before starting R</strong> so Windows can resolve the DLL dependencies. Setting an SDK variable alone does not establish a working runtime. For package exploration without the SDK:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD INSTALL .</span>
-<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'library(cuvis.r); stopifnot(!cuvis_available())'</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD INSTALL .</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'library(cuvis.r); stopifnot(!cuvis_available())'</span></span></code></pre></div>
 <p>A stub cannot open, calibrate or export measurements. <code><a href="reference/cuvis_available.html">cuvis_available()</a></code> checks whether the SDK was linked; it does not establish runtime or calibration readiness. For real measurements, also set <code>CUVIS_SETTINGS</code> to the directory containing the correct factory/user calibration and provide a valid <code>.cu3s</code> recording.</p>
 <p>Initialise once per R process. Repeated initialisation with the same settings is safe while the SDK remains active. After <code><a href="reference/cuvis_shutdown.html">cuvis_shutdown()</a></code>, restart R before using the SDK again; do not unload/reload the package to restart it. Run the following examples in separate R sessions, or postpone shutdown until the whole batch is finished.</p>
 <p>Exports now require a new or empty directory by default. Use <code>overwrite = TRUE</code> only to permit replacement deliberately. This changes the previous overwrite behaviour. Successful export waits for the SDK flush and releases the exporter; flush errors propagate to the caller. Directory paths longer than the SDK’s 255-byte limit are rejected. Use plain paths: SDK 3.6.1 lists special characters in export paths as a known vendor limitation. Do not use the same output directory concurrently.</p>
 </div>
 <div class="section level2">
-<h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
+<h2 id="explicit-processing-and-export">Explicit processing and export<a class="anchor" aria-label="anchor" href="#explicit-processing-and-export"></a>
 </h2>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<p>Use a recording with the required calibration references. This example requests a new reconstruction and writes an ENVI export. Run it separately from the stored read above.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -148,7 +202,7 @@
 <h2 id="single-shots-scans-and-sequences">Single shots, scans and sequences<a class="anchor" aria-label="anchor" href="#single-shots-scans-and-sequences"></a>
 </h2>
 <p>Initialise once in a fresh process. Pass the original recording explicitly. The optional companion directory may be on another volume. It is indexed without copying files or opening unrelated recordings.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a></span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_dataset.html">cuvis_dataset</a></span><span class="op">(</span><span class="st">"recording.cu3s"</span>, <span class="st">"companions"</span><span class="op">)</span></span>
@@ -178,7 +232,7 @@
 <div class="section level2">
 <h2 id="full-calibration-workflow">Full Calibration Workflow<a class="anchor" aria-label="anchor" href="#full-calibration-workflow"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"measurement.cu3s"</span><span class="op">)</span></span>
@@ -307,7 +361,7 @@
 <h2 id="integration-with-hyperspectr">Integration with hyperspectR<a class="anchor" aria-label="anchor" href="#integration-with-hyperspectr"></a>
 </h2>
 <p>cuvis.r is designed as the I/O backend for <a href="https://github.com/CTTIR/hyperspectR" class="external-link">hyperspectR</a>:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">hyperspectR</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># hyperspectR uses cuvis.r internally for .cu3s files</span></span>
@@ -316,10 +370,10 @@
 <div class="section level2">
 <h2 id="developer-validation">Developer validation<a class="anchor" aria-label="anchor" href="#developer-validation"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="ex">python3</span> tools/test-configure.py</span>
-<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a><span class="ex">python3</span> tools/test-native.py /path/to/vendor/cuvis.h</span>
-<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD build .</span>
-<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD check <span class="at">--as-cran</span> cuvis.r_0.2.0.tar.gz</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="ex">python3</span> tools/test-configure.py</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a><span class="ex">python3</span> tools/test-native.py /path/to/vendor/cuvis.h</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD build .</span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="va">CUVIS_STUB</span><span class="op">=</span>1 <span class="ex">R</span> CMD check <span class="at">--as-cran</span> cuvis.r_0.2.0.tar.gz</span></code></pre></div>
 <p>The native fixture checks memory layout, malformed buffers, lifecycle and export arguments with synthetic SDK responses. It does not validate vendor calibration, real files, runtime linking, or camera operation. See <code>MAINTENANCE.md</code> for the release gates and observed evidence.</p>
 </div>
 <div class="section level2">

@@ -11,6 +11,23 @@ coverage](https://codecov.io/gh/CTTIR/cuvis.r/branch/main/graph/badge.svg)](http
 [![Lifecycle:
 experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 
+**CTTIR · Hyperspectral imaging** ·
+[cuvis.r](https://github.com/CTTIR/cuvis.r) ·
+[Suite](https://github.com/CTTIR/hyperloom)
+
+Start with the stored measurement. Check its slot, available channels
+and quality before deciding whether another reconstruction is
+appropriate.
+
+``` r
+
+cuvis.r::cuvis_available()
+#> [1] FALSE
+```
+
+The check runs with either a linked SDK or a stub build. The remaining
+examples illustrate a local SDK session and require your own recording.
+
 ## Overview
 
 **cuvis.r** provides R bindings to the Cubert CUVIS C SDK for reading,
@@ -67,6 +84,30 @@ session <- cuvis_session("path/to/measurement.cu3s")
 print(session)
 ```
 
+### Inspect a physical slot
+
+An original slot can be missing. Select it before filtering gaps, and
+keep capture time separate from the SDK frame identifier. A single-pixel
+window lets you inspect the stored spectrum without an R copy of the
+full cube.
+
+``` r
+
+index <- cuvis_slot_index(session, slots = 1L)
+index[c("slot", "status", "capture_time_ms", "frame_flags")]
+index$channels[[1]]
+if (index$status == "ok") {
+  tile <- cuvis_read_slot(session, 1L, rows = 1L, cols = 1L)
+  if (tile$status == "ok") {
+    tile$wavelengths
+    tile$quality
+  }
+}
+```
+
+An unavailable cube may still have other image or calibration channels.
+The SDK may decode a full image internally even for a small request.
+
 ### Extract a Measurement
 
 Session files contain one or more measurements. Access them by index
@@ -89,7 +130,7 @@ md$serial_number
 md$product_name
 ```
 
-### Get the Data Cube
+### Request a raw reconstruction
 
 The hyperspectral data cube is returned as a 3D R array
 `[rows, cols, bands]` with wavelength metadata attached:
