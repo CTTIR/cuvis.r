@@ -78,7 +78,8 @@ serial number, processing mode, and more.</p>
     <p>A named list with fields: <code>name</code>, <code>path</code>, <code>comment</code>,
 <code>integration_time</code> (ms), <code>averages</code>, <code>distance</code>, <code>serial_number</code>,
 <code>product_name</code>, <code>assembly</code>, <code>processing_mode</code> (integer),
-<code>capture_time</code> (ms since epoch), <code>measurement_flags</code> (integer),
+<code>capture_time</code> (ms since epoch), <code>measurement_flags</code> (unsigned word,
+stored as a double above the signed integer range),
 <code>factory_calibration</code> (ms since epoch), <code>session_info_name</code>,
 <code>session_info_session_no</code>, <code>session_info_sequence_no</code>,
 <code>processing_mode_at_capture</code>, and <code>measurement_frame_id</code> (decimal string).</p>

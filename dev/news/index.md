@@ -2,6 +2,16 @@
 
 ## cuvis.r (development version)
 
+- Supply an exact processing mode or reference name. Untyped reference
+  measurements now need an explicit role in
+  [`cuvis_set_reference()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_set_reference.md).
+  Typed references retain their recorded roles and reject conflicting
+  ones.
+
+- Slot indices now treat the SDK zero temperature sentinel as
+  unavailable. The original sensor channel remains accessible. Invalid
+  window indices fail before decoding, including for missing slots.
+
 - Reconstruct a standalone sensor capture with
   [`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_snapshot.md)
   when the source files, references and matching factory are

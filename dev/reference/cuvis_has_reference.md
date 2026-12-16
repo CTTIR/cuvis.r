@@ -5,10 +5,7 @@ Check if a Reference is Set
 ## Usage
 
 ``` r
-cuvis_has_reference(
-  ctx,
-  type = c("dark", "white", "white_dark", "sprad", "distance")
-)
+cuvis_has_reference(ctx, type = "dark")
 ```
 
 ## Arguments
@@ -19,8 +16,8 @@ cuvis_has_reference(
 
 - type:
 
-  Character. Reference type to check: `"dark"`, `"white"`,
-  `"white_dark"`, `"sprad"` or `"distance"`.
+  Exact reference type to check, `"dark"`, `"white"`, `"white_dark"`,
+  `"sprad"` or `"distance"`.
 
 ## Value
 

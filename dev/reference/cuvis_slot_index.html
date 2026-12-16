@@ -92,7 +92,9 @@ The file is hashed once per call. Subsets preserve order and repetitions.</p>
     <p>A data frame with status (ok, missing or error), one-based slot,
 frame and sensor identifiers, millisecond timestamps, flags, modes,
 acquisition fields and a channels list column. A compressed index is
-provided only when the mapping to no-gaps indices is established.</p>
+provided only when the mapping to no-gaps indices is established.
+Sensor temperature zero is the SDK sentinel for unavailable and returns
+<code>NA</code>. Read the sensor channel directly to inspect the original value.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

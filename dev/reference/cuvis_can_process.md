@@ -29,7 +29,7 @@ cuvis_can_process(
 
 - mode:
 
-  Character. Target processing mode: `"reflectance"` (default),
+  Exact target processing mode, `"reflectance"` (default),
   `"spectral_radiance"`, `"dark_subtract"`, `"raw"`, or `"preview"`.
 
 - allow_recalib:

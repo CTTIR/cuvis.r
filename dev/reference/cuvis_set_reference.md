@@ -6,11 +6,7 @@ context.
 ## Usage
 
 ``` r
-cuvis_set_reference(
-  ctx,
-  measurement,
-  type = c("dark", "white", "white_dark", "sprad", "distance")
-)
+cuvis_set_reference(ctx, measurement, type = NULL)
 ```
 
 ## Arguments
@@ -25,8 +21,12 @@ cuvis_set_reference(
 
 - type:
 
-  Character. One of `"dark"`, `"white"`, `"white_dark"`, `"sprad"`, or
-  `"distance"`.
+  Exact role name, one of `"dark"`, `"white"`, `"white_dark"`,
+  `"sprad"`, or `"distance"`. Only a typed
+  [`cuvis_get_reference()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_session_info.md)
+  result can supply its role automatically. A conflicting role is
+  rejected. Verify reference identity, exposure, geometry and
+  calibration independently.
 
 ## Value
 

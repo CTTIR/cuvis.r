@@ -131,11 +131,11 @@
 <tbody>
 <tr>
 <td align="left"><a href="https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd" class="external-link">Read a recording</a></td>
-<td align="left">Inspect stored channels, physical slots and acquisition metadata.</td>
+<td align="left">Map supported pixels, preserve gaps and check time order in a recording.</td>
 </tr>
 <tr>
 <td align="left"><a href="https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-calibration.Rmd" class="external-link">Calibrate a measurement</a></td>
-<td align="left">Select reference measurements and compare raw counts with fractional reflectance.</td>
+<td align="left">Measure reference sensitivity and compare original and effective quality.</td>
 </tr>
 <tr>
 <td align="left"><a href="https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd" class="external-link">Recorded replay</a></td>
@@ -266,25 +266,26 @@
 <p>A positive SDK capability describes an available operation. Compare the recorded reference to the explicit context copy before interpreting a reconstruction. Check the original and resulting masks, sensor settings, calibration identity and the independent acquisition record. Keep unknown evidence unresolved. The audit never selects substitute references.</p>
 </div>
 <div class="section level2">
-<h2 id="full-calibration-workflow">Full Calibration Workflow<a class="anchor" aria-label="anchor" href="#full-calibration-workflow"></a>
+<h2 id="reconstruct-with-the-sessions-references">Reconstruct with the session’s references<a class="anchor" aria-label="anchor" href="#reconstruct-with-the-sessions-references"></a>
 </h2>
+<p>Run this example in a fresh process after reviewing calibration evidence. The session context loads the original references. An explicit assignment with <code><a href="reference/cuvis_set_reference.html">cuvis_set_reference()</a></code> requires the full role name for an untyped measurement. A typed reference keeps its recorded role. Use exact mode names and retain acquisition evidence before changing any measurement.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
-<span></span>
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a></span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"measurement.cu3s"</span><span class="op">)</span></span>
-<span><span class="va">mesu</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Load separate dark/white reference files</span></span>
-<span><span class="va">dark_session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"dark.cu3s"</span><span class="op">)</span></span>
-<span><span class="va">white_session</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"white.cu3s"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ctx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_processing_context.html">cuvis_processing_context</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/cuvis_set_reference.html">cuvis_set_reference</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="fu"><a href="reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">dark_session</span>, <span class="fl">1</span><span class="op">)</span>, <span class="st">"dark"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/cuvis_set_reference.html">cuvis_set_reference</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="fu"><a href="reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">white_session</span>, <span class="fl">1</span><span class="op">)</span>, <span class="st">"white"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="reference/cuvis_reprocess.html">cuvis_reprocess</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="va">mesu</span>, mode <span class="op">=</span> <span class="st">"reflectance"</span><span class="op">)</span></span>
-<span><span class="va">ref_cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_get_cube.html">cuvis_get_cube</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span>
-<span></span>
+<span><span class="va">mesu</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, <span class="st">"all_frames"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">ctx</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_processing_context.html">cuvis_processing_context</a></span><span class="op">(</span><span class="va">session</span>, load_references <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="reference/cuvis_has_reference.html">cuvis_has_reference</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="st">"dark"</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="reference/cuvis_has_reference.html">cuvis_has_reference</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="st">"white"</span><span class="op">)</span>,</span>
+<span>          <span class="fu"><a href="reference/cuvis_can_process.html">cuvis_can_process</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="va">mesu</span>, <span class="st">"reflectance"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/cuvis_read_slot.html">cuvis_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, cols <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
+<span>                         mode <span class="op">=</span> <span class="st">"reflectance"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span>, <span class="va">result</span><span class="op">$</span><span class="va">after</span><span class="op">$</span><span class="va">processing_mode</span> <span class="op">==</span> <span class="fl">2L</span><span class="op">)</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">before</span><span class="op">$</span><span class="va">measurement_flags</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">frame_flags</span></span>
+<span><span class="va">result</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">stored_quality_status</span></span>
+<span><span class="fu"><a href="reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">frame_flags</span>, <span class="va">result</span><span class="op">$</span><span class="va">quality</span><span class="op">)</span><span class="op">$</span><span class="va">frame_reasons</span></span>
 <span><span class="fu"><a href="reference/cuvis_shutdown.html">cuvis_shutdown</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -331,6 +332,42 @@
 <tr>
 <td><code>cuvis_session_fps(session)</code></td>
 <td>Nominal frame rate of a session</td>
+</tr>
+<tr>
+<td><code>cuvis_slot_index(session)</code></td>
+<td>Retain original slot identity, gaps, times and channel shapes</td>
+</tr>
+<tr>
+<td><code>cuvis_read_slot(session, slot)</code></td>
+<td>Read a window and keep stored and effective quality separate</td>
+</tr>
+<tr>
+<td><code>cuvis_get_reference(session, type)</code></td>
+<td>Retrieve the recorded role directly</td>
+</tr>
+<tr>
+<td><code>cuvis_calibration_audit(session)</code></td>
+<td>Compare recorded and context references without changing them</td>
+</tr>
+<tr>
+<td><code>cuvis_can_process(ctx, mesu, mode)</code></td>
+<td>Ask the SDK about processing capability</td>
+</tr>
+<tr>
+<td><code>cuvis_snapshot(path)</code></td>
+<td>Open one standalone measurement or reference</td>
+</tr>
+<tr>
+<td><code>cuvis_read_snapshot(...)</code></td>
+<td>Request a reconstruction with independently pinned material</td>
+</tr>
+<tr>
+<td><code>cuvis_decode_flags(flags, scope)</code></td>
+<td>Decode frame, spectral or pan warning words</td>
+</tr>
+<tr>
+<td><code>cuvis_quality(frame_flags, quality)</code></td>
+<td>Evaluate support and retain unresolved evidence</td>
 </tr>
 <tr>
 <td><code>cuvis_get_measurement(session, i)</code></td>
