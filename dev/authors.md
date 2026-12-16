@@ -2,21 +2,24 @@
 
 ## Authors
 
-- **R. Heller**. Author, maintainer.
-  
+- **R. Heller**. Author, maintainer, copyright holder.  
+  Ulm University
+
+- **Vinzent Forstmeier**. Author.
 
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/cttir/cuvis.r/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/CTTIR/cuvis.r/blob/main/DESCRIPTION)
 
-Heller R (2026). *cuvis.r: R Bindings for the Cubert CUVIS Hyperspectral
-SDK*. R package version 0.1.1.9000, <https://github.com/cttir/cuvis.r>.
+Heller R, Forstmeier V (2026). *cuvis.r: Interface to the Cubert 'CUVIS'
+Hyperspectral Imaging SDK*. R package version 0.2.0.9000,
+<https://github.com/CTTIR/cuvis.r>.
 
     @Manual{,
-      title = {cuvis.r: R Bindings for the Cubert CUVIS Hyperspectral SDK},
-      author = {R. Heller},
+      title = {cuvis.r: Interface to the Cubert 'CUVIS' Hyperspectral Imaging SDK},
+      author = {R. Heller and Vinzent Forstmeier},
       year = {2026},
-      note = {R package version 0.1.1.9000},
-      url = {https://github.com/cttir/cuvis.r},
+      note = {R package version 0.2.0.9000},
+      url = {https://github.com/CTTIR/cuvis.r},
     }

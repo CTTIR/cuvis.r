@@ -1,5 +1,8 @@
 # cuvis.r ![cuvis.r logo](reference/figures/logo-with-name.png)
 
+Zenodo DOI reserved for the release: `10.5281/zenodo.21889930` (not yet
+published).
+
 **cuvis.r** provides R bindings to the [Cubert CUVIS
 SDK](https://cubert-hyperspectral.com/en/knowledge/cuvis-sdk/) for
 reading, calibrating, and exporting hyperspectral data from Cubert
@@ -24,8 +27,8 @@ This is the R equivalent of
 
 ``` r
 
-# install.packages("remotes")
-remotes::install_github("cttir/cuvis.r")
+# install.packages("pak")
+pak::pak("CTTIR/cuvis.r")
 ```
 
 For source installation, R \>= 4.1 and a C compiler are required (Rtools
@@ -48,7 +51,7 @@ calibration readiness. For real measurements, also set `CUVIS_SETTINGS`
 to the directory containing the correct factory/user calibration and
 provide a valid `.cu3s` recording.
 
-Initialize once per R process. Repeated initialization with the same
+Initialise once per R process. Repeated initialisation with the same
 settings is safe while the SDK remains active. After
 [`cuvis_shutdown()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_shutdown.md),
 restart R before using the SDK again; do not unload/reload the package
@@ -57,14 +60,14 @@ postpone shutdown until the whole batch is finished.
 
 Exports now require a new or empty directory by default. Use
 `overwrite = TRUE` only to permit replacement deliberately. This changes
-the previous overwrite behavior. Successful export waits for the SDK
+the previous overwrite behaviour. Successful export waits for the SDK
 flush and releases the exporter; flush errors propagate to the caller.
 Directory paths longer than the SDK’s 255-byte limit are rejected. Use
 plain paths: SDK 3.6.1 lists special characters in export paths as a
 known vendor limitation. Do not use the same output directory
 concurrently.
 
-## Quick Start
+## Quick start
 
 ``` r
 
@@ -94,6 +97,63 @@ cuvis_export_envi(mesu, "output/")
 cuvis_shutdown()
 ```
 
+## Single shots, scans and sequences
+
+Initialise once in a fresh process. Pass the original recording
+explicitly. The optional companion directory may be on another volume.
+It is indexed without copying files or opening unrelated recordings.
+
+``` r
+
+library(cuvis.r)
+cuvis_init()
+d <- cuvis_dataset("recording.cu3s", "companions")
+d$info
+table(d$assets$role)
+
+m <- cuvis_get_measurement(d$session, 1L)
+cuvis_get_metadata(m)
+cuvis_channels(m)
+if ("cube" %in% cuvis_channels(m)$key) {
+  spectrum <- cuvis_get_cube(m, rows = 1, cols = 1)
+  wavelength_nm <- cuvis_get_wavelengths(m)
+}
+dark <- cuvis_get_reference(d$session, "dark")
+cuvis_walk(d$session, function(m, i) {
+  if (is.null(m)) return(message("Dropped slot ", i))
+  md <- cuvis_get_metadata(m)
+  print(c(slot = i, sequence = md$session_info_sequence_no,
+          time_ms = md$capture_time, flags = md$measurement_flags))
+}, item_type = "all_frames")
+cuvis_shutdown()
+```
+
+Indices are one-based in R. The SDK’s sequence numbers and frame
+identifiers are preserved separately. An absent nominal frame rate
+yields `NA`. Use the original capture timestamps for elapsed time. The
+frame walk discards callback results. Avoid keeping large arrays or
+handles between calls. A selection reduces the R allocation, while the
+SDK can still decode an entire image.
+
+Use `cuvis_read_channel(m, key)` for listed preview, pan, quality,
+sensor, GPS or text data. Some recordings need explicit processing to
+produce a cube. A standalone calibration spectrum may have only a
+calibration channel. For recordings with more references than frames,
+prefer named reference lookup because indexed access can fail in the
+SDK. Review the measurement flags and the optional `cube_info_layer`
+before quantitative analysis.
+
+SDK reflectance is stored as counts. Divide by 10000 once for fractional
+reflectance and retain out-of-range values for quality review. Raw mode
+returns a reconstructed cube without reference correction. A
+presentation video has its own time base and cannot supply spectral
+measurements.
+
+ENVI and TIFF exports select every band at unit gain. Session export
+retains the processed cube when present and may require substantially
+more disk space. Use a new directory per exported frame. The original
+recording remains the source of session timing and reference identity.
+
 ## Full Calibration Workflow
 
 ``` r
@@ -121,20 +181,28 @@ cuvis_shutdown()
 
 | Function | Description |
 |----|----|
-| [`cuvis_init()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_init.md) | Initialize the CUVIS SDK |
+| [`cuvis_available()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_available.md) | Check if the SDK is linked |
+| [`cuvis_init()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_init.md) | Initialise the CUVIS SDK (once per R process) |
+| [`cuvis_is_initialized()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_is_initialized.md) | Check if the SDK is initialised |
+| [`cuvis_version()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_version.md) | SDK version |
 | [`cuvis_shutdown()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_shutdown.md) | Release SDK resources |
-| [`cuvis_available()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_available.md) | Check if SDK is linked |
 | `cuvis_session(path)` | Load a `.cu3s` session file |
+| `cuvis_session_count(session, item_type)` | Count measurements, frames or references |
+| `cuvis_session_fps(session)` | Nominal frame rate of a session |
 | `cuvis_get_measurement(session, i)` | Extract measurement by index |
 | `cuvis_get_metadata(mesu)` | Get measurement metadata |
-| `cuvis_get_cube(mesu)` | Extract 3D data array |
-| `cuvis_get_wavelengths(mesu)` | Get wavelength vector |
 | `cuvis_processing_context(session)` | Create calibration context |
 | `cuvis_set_reference(ctx, mesu, type)` | Set dark/white reference |
+| `cuvis_has_reference(ctx, type)` | Check if a reference is set |
 | `cuvis_reprocess(ctx, mesu, mode)` | Reprocess to target level |
+| `cuvis_get_cube(mesu)` | Extract 3D data array |
+| `cuvis_get_wavelengths(mesu)` | Get wavelength vector |
 | `cuvis_export_envi(mesu, dir)` | Export to ENVI format |
 | `cuvis_export_tiff(mesu, dir)` | Export to TIFF format |
 | `cuvis_export_session(mesu, dir)` | Export to .cu3s format |
+| `cuvis_sample_data(file)` | Locate vendor sample data |
+| [`cuvis_sample_session()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_sample_session.md) | Load the default sample session |
+| `cuvis_processing_modes`, `cuvis_reference_types` | SDK enumeration values |
 
 ## Integration with hyperspectR
 
@@ -149,7 +217,21 @@ library(hyperspectR)
 cube <- hs_read_cubert("measurement.cu3s")
 ```
 
-## License
+## Developer validation
+
+``` sh
+python3 tools/test-configure.py
+python3 tools/test-native.py /path/to/vendor/cuvis.h
+CUVIS_STUB=1 R CMD build .
+CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.2.0.tar.gz
+```
+
+The native fixture checks memory layout, malformed buffers, lifecycle
+and export arguments with synthetic SDK responses. It does not validate
+vendor calibration, real files, runtime linking, or camera operation.
+See `MAINTENANCE.md` for the release gates and observed evidence.
+
+## Licence
 
 Apache License 2.0
 
@@ -157,7 +239,7 @@ Apache License 2.0
 
 If you use this software, please cite it as:
 
-> Heller, R. (2026). *cuvis.r: R bindings for the Cubert CUVIS
+> R. Heller (2026). *cuvis.r: R bindings for the Cubert CUVIS
 > hyperspectral SDK* \[Computer software\].
 > <https://github.com/CTTIR/cuvis.r>
 
@@ -188,17 +270,3 @@ Local software setup: vLLM with Python/PyTorch, plus R and RStudio.
 
 Editable R sources and regeneration instructions are in
 [tools/branding](https://github.com/CTTIR/cuvis.r/tree/main/tools/branding).
-
-## Developer validation
-
-``` sh
-python3 tools/test-configure.py
-python3 tools/test-native.py /path/to/vendor/cuvis.h
-CUVIS_STUB=1 R CMD build .
-CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.1.1.9000.tar.gz
-```
-
-The native fixture checks memory layout, malformed buffers, lifecycle
-and export arguments with synthetic SDK responses. It does not validate
-vendor calibration, real files, runtime linking, or camera operation.
-See `MAINTENANCE.md` for the release gates and observed evidence.

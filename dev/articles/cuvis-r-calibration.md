@@ -4,14 +4,8 @@
 
 [![R-CMD-check](https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/CTTIR/cuvis.r/actions/workflows/pkgdown.yaml/badge.svg)](https://cttir.github.io/cuvis.r/)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/cuvis.r)](https://CRAN.R-project.org/package=cuvis.r)
 [![Codecov test
 coverage](https://codecov.io/gh/CTTIR/cuvis.r/branch/main/graph/badge.svg)](https://app.codecov.io/gh/CTTIR/cuvis.r?branch=main)
-[![CRAN
-downloads](https://cranlogs.r-pkg.org/badges/cuvis.r)](https://cran.r-project.org/package=cuvis.r)
-[![CRAN downloads
-total](https://cranlogs.r-pkg.org/badges/grand-total/cuvis.r)](https://cran.r-project.org/package=cuvis.r)
 [![License: Apache
 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Lifecycle:
@@ -26,14 +20,16 @@ references, and reprocessing to calibrated reflectance.
 ## Calibration Pipeline
 
 Cubert cameras capture raw sensor data that must be calibrated through
-several stages: 1. **Raw** – unprocessed sensor readout 2. **Dark
-subtract** – dark current noise removed 3. **Spectral radiance** –
-calibrated to physical units (W/m^2/sr/nm) 4. **Reflectance** –
-normalized by white reference (values 0–1)
+several stages:
+
+1.  **Raw** – unprocessed sensor readout
+2.  **Dark subtract** – dark current noise removed
+3.  **Spectral radiance** – calibrated to physical units (W/m^2/sr/nm)
+4.  **Reflectance** – normalised by white reference (values 0–1)
 
 ## Step-by-Step Workflow
 
-### 1. Initialize and Load Data
+### 1. Initialise and Load Data
 
 ``` r
 
@@ -89,8 +85,9 @@ cuvis_reprocess(ctx, mesu, mode = "reflectance")
 cube <- cuvis_get_cube(mesu)
 dim(cube)
 
-# Reflectance values should be roughly in [0, 1]
-range(cube, na.rm = TRUE)
+# SDK reflectance uses 10000 counts per unit. Retain values above one.
+fraction <- cube / 10000
+range(fraction, na.rm = TRUE)
 ```
 
 ### 5. Compare Processing Levels
@@ -107,15 +104,16 @@ pixel_raw <- cube_raw[50, 50, ]
 pixel_ref <- cube[50, 50, ]
 wavelengths <- attr(cube, "wavelengths")
 
-plot(wavelengths, pixel_raw, type = "l", col = "gray",
-     xlab = "Wavelength (nm)", ylab = "Value",
-     main = "Raw vs Reflectance")
-par(new = TRUE)
-plot(wavelengths, pixel_ref, type = "l", col = "blue",
-     axes = FALSE, xlab = "", ylab = "")
-axis(4)
-legend("topright", c("Raw", "Reflectance"),
-       col = c("gray", "blue"), lty = 1)
+# Raw counts and reflectance have different units, so each gets its own
+# panel and axis instead of two curves sharing one plot
+op <- par(mfrow = c(1, 2), mar = c(4.5, 4.5, 2.5, 1))
+plot(wavelengths, pixel_raw, type = "l", lwd = 2, col = "#D55E00",
+     xlab = "Wavelength (nm)", ylab = "Raw signal (counts)",
+     main = "Raw")
+plot(wavelengths, pixel_ref, type = "l", lwd = 2, col = "#0072B2",
+     xlab = "Wavelength (nm)", ylab = "Reflectance",
+     main = "Reflectance")
+par(op)
 ```
 
 ### 6. Export Calibrated Data

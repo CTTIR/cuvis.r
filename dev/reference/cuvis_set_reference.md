@@ -30,4 +30,23 @@ cuvis_set_reference(
 
 ## Value
 
-Invisible `ctx` (modified in place via external pointer).
+Invisible `ctx`. The reference is stored in the SDK processing context
+behind the external pointer, so it takes effect whether or not the
+returned object is kept; check it with
+[`cuvis_has_reference()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_has_reference.md).
+
+## Examples
+
+``` r
+# Runs only where the proprietary Cubert CUVIS SDK and its sample data
+# are installed; elsewhere cuvis_available() is FALSE and nothing happens.
+if (cuvis_available() && !is.null(cuvis_sample_data("test_mesu.cu3s"))) {
+  cuvis_init()
+  session <- cuvis_session(cuvis_sample_data("test_mesu.cu3s"))
+  ctx <- cuvis_processing_context(session)
+  dark <- cuvis_get_reference(session, "dark")
+  if (!is.null(dark)) {
+    cuvis_set_reference(ctx, dark, type = "dark")
+  }
+}
+```

@@ -4,14 +4,8 @@
 
 [![R-CMD-check](https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/CTTIR/cuvis.r/actions/workflows/pkgdown.yaml/badge.svg)](https://cttir.github.io/cuvis.r/)
-[![CRAN
-status](https://www.r-pkg.org/badges/version/cuvis.r)](https://CRAN.R-project.org/package=cuvis.r)
 [![Codecov test
 coverage](https://codecov.io/gh/CTTIR/cuvis.r/branch/main/graph/badge.svg)](https://app.codecov.io/gh/CTTIR/cuvis.r?branch=main)
-[![CRAN
-downloads](https://cranlogs.r-pkg.org/badges/cuvis.r)](https://cran.r-project.org/package=cuvis.r)
-[![CRAN downloads
-total](https://cranlogs.r-pkg.org/badges/grand-total/cuvis.r)](https://cran.r-project.org/package=cuvis.r)
 [![License: Apache
 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
 [![Lifecycle:
@@ -35,18 +29,19 @@ snapshot cameras. It mirrors the API of
 
 ``` r
 
-remotes::install_github("cttir/cuvis.r")
+# install.packages("pak")
+pak::pak("CTTIR/cuvis.r")
 ```
 
 ## Quick Start
 
-The SDK may be initialized only once per R process. Keep it active for
+The SDK may be initialised only once per R process. Keep it active for
 the whole batch, then shut down once. Restart R before another batch
 after shutdown. macOS supports stub installation, not the vendor
 runtime. Exports require a new or empty directory unless
 `overwrite = TRUE` is explicitly requested.
 
-### Initialize the SDK
+### Initialise the SDK
 
 Every cuvis.r session begins with
 [`cuvis_init()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_init.md)
@@ -114,12 +109,26 @@ You can subset bands, compute means, or use standard R array operations:
 
 ``` r
 
-# Mean reflectance per band
+# Mean value per band: the spectrum averaged over the whole image
 band_means <- apply(cube, 3, mean, na.rm = TRUE)
 
 # Extract a single band (e.g., band 30)
-single_band <- cube[, , 30]
-image(single_band, main = "Band 30")
+band <- 30
+single_band <- cube[, , band]
+
+# Show it as an image. The cube is indexed [row, col, band] and row 1 is the
+# first image line, whereas image() draws the first index of a matrix along
+# the x axis, starting at the bottom. Transpose the band and reverse the row
+# axis so the picture is not rotated or mirrored; asp = 1 keeps pixels square.
+# Yellow marks high values, dark purple low values (viridis).
+image(
+  x = seq_len(ncol(single_band)), y = seq_len(nrow(single_band)),
+  z = t(single_band),
+  ylim = c(nrow(single_band) + 0.5, 0.5), asp = 1,
+  col = hcl.colors(64, "viridis"),
+  axes = FALSE, xlab = "", ylab = "",
+  main = sprintf("Band %d (%.0f nm)", band, attr(cube, "wavelengths")[band])
+)
 ```
 
 ### Export to Standard Formats

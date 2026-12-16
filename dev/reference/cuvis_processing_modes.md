@@ -10,14 +10,35 @@ values. Used internally by
 cuvis_processing_modes
 ```
 
+## Format
+
+A named integer vector of length 5.
+
+## Value
+
+A named integer vector mapping mode names to SDK enum values.
+
 ## Details
 
-- `Raw` (0): Raw sensor data, no processing
+- `Raw` (0): Reconstructed cube without reference correction
 
 - `DarkSubtract` (1): Dark current subtracted
 
-- `Reflectance` (2): Normalized reflectance (0-1)
+- `Reflectance` (2): Reflectance counts (10000 = 100%)
 
-- `SpectralRadiance` (3): Calibrated to physical radiance (W/m^2/sr/nm)
+- `SpectralRadiance` (3): Calibrated to physical radiance (W/m^2/sr/um)
 
 - `Preview` (5): Low-resolution preview only
+
+## Examples
+
+``` r
+cuvis_processing_modes
+#>              Raw     DarkSubtract      Reflectance SpectralRadiance 
+#>                0                1                2                3 
+#>          Preview 
+#>                5 
+names(cuvis_processing_modes)
+#> [1] "Raw"              "DarkSubtract"     "Reflectance"      "SpectralRadiance"
+#> [5] "Preview"         
+```
