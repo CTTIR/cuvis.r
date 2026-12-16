@@ -117,8 +117,9 @@ cuvis_reprocess(ctx, mesu, mode = "reflectance")
 cube <- cuvis_get_cube(mesu)
 dim(cube)
 
-# Reflectance values should be roughly in [0, 1]
-range(cube, na.rm = TRUE)
+# SDK reflectance uses 10000 counts per unit. Retain values above one.
+fraction <- cube / 10000
+range(fraction, na.rm = TRUE)
 ```
 
 ### 5. Compare Processing Levels

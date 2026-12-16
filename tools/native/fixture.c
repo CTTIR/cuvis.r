@@ -44,7 +44,9 @@ CUVIS_STATUS cuvis_exporter_flush(CUVIS_EXPORTER handle) {
 }
 CUVIS_STATUS cuvis_exporter_create_cube(CUVIS_EXPORTER *out,
     CUVIS_EXPORT_GENERAL_SETTINGS general, CUVIS_EXPORT_CUBE_SETTINGS args) {
-    if (args.hard_limit < 1 || args.allow_drop) abort();
+    if (args.hard_limit < 1 || args.allow_drop || !args.full_export ||
+        strcmp(general.pansharpening_settings.channel_selection, "all") ||
+        general.pansharpening_settings.spectra_multiplier != 1.0f) abort();
     overwrite_setting = args.allow_overwrite; *out = 3; return status_ok;
 }
 CUVIS_STATUS cuvis_exporter_apply(CUVIS_EXPORTER exporter, CUVIS_MESU measurement) {
@@ -81,3 +83,41 @@ CUVIS_STATUS cuvis_measurement_get_data_image(CUVIS_MESU measurement,
 }
 CUVIS_MESU_METADATA *cuvis_mesu_metadata_allocate(void) { abort(); }
 void cuvis_mesu_metadata_free(CUVIS_MESU_METADATA *metadata) { abort(); }
+
+CUVIS_STATUS cuvis_session_file_get_fps(CUVIS_SESSION_FILE session, double *out) {
+    if (scenario == 13) return status_not_available;
+    if (scenario == 14) return status_error;
+    *out = 12.5; return status_ok;
+}
+CUVIS_STATUS cuvis_session_file_get_hash(CUVIS_SESSION_FILE session, CUVIS_CHAR *out) {
+    if (scenario == 13) return status_not_available;
+    strcpy(out, "hash"); return status_ok;
+}
+CUVIS_STATUS cuvis_session_file_get_reference_mesu(CUVIS_SESSION_FILE session, CUVIS_INT index,
+                                                  CUVIS_REFERENCE_TYPE type, CUVIS_MESU *out) {
+    if (index != 0) abort();
+    if (type != Reference_White) return status_no_measurement;
+    *out = 2; return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_data_count(CUVIS_MESU m, CUVIS_INT *out) {
+    *out = 5; return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_data_info(CUVIS_MESU m, CUVIS_CHAR *key,
+                                            CUVIS_DATA_TYPE *type, CUVIS_INT i) {
+    const char *names[] = {"","cube","GPS","note","sensor"};
+    if (i < 0 || i > 4) abort();
+    strcpy(key,names[i]); *type = (CUVIS_DATA_TYPE)i; return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_data_string_length(CUVIS_MESU m, const CUVIS_CHAR *key, CUVIS_SIZE *n) {
+    *n = 4; return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_data_string(CUVIS_MESU m, const CUVIS_CHAR *key, CUVIS_SIZE n, CUVIS_CHAR *out) {
+    if (n < 5) abort();
+    strcpy(out, "text"); return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_data_sensor_info(CUVIS_MESU m, const CUVIS_CHAR *key, CUVIS_SENSOR_INFO *out) {
+    memset(out,0,sizeof(*out)); out->raw_frame_id = UINT64_MAX; return status_ok;
+}
+CUVIS_STATUS cuvis_measurement_get_data_gps(CUVIS_MESU m, const CUVIS_CHAR *key, CUVIS_GPS *out) {
+    memset(out,0,sizeof(*out)); out->latitude=50; return status_ok;
+}

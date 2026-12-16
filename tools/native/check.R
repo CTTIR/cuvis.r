@@ -18,6 +18,22 @@ for (value in list(character(), NA_character_, 1L, c("1", "2"))) {
 call("init", tempdir())
 ok(identical(call("version"), "synthetic-sdk"))
 fails(call("init", tempdir()), "only once")
+session <- call("session_load", "13")
+ok(identical(call("session_get_fps", session), NA_real_))
+ok(identical(call("session_get_hash", session), NA_character_))
+session <- call("session_load", "14")
+fails(call("session_get_fps", session), "synthetic failure")
+session <- call("session_load", "1")
+ok(identical(call("session_get_fps", session), 12.5))
+ok(is.null(call("session_reference", session, 0L)))
+m <- call("session_reference", session, 1L)
+ok(identical(call("mesu_channels", m), setNames(0:4, c("", "cube", "GPS", "note", "sensor"))))
+ok(identical(call("mesu_aux", m, "note", 3L), "text"))
+ok(identical(call("mesu_aux", m, "GPS", 2L)$latitude, 50))
+ok(identical(call("mesu_aux", m, "sensor", 4L)$raw_frame_id, "18446744073709551615"))
+for (bad in list(NA_integer_, 0L, 3L, integer(), 1.5)) {
+  fails(call("mesu_image", m, "cube", bad, NULL, NULL, FALSE), "rows")
+}
 for (scenario in 1:12) {
   session <- call("session_load", as.character(scenario))
   measurement <- call("session_get_mesu", session, 0L, 0L)
@@ -28,6 +44,11 @@ for (scenario in 1:12) {
   cube <- call("mesu_get_cube", measurement)
   ok(identical(dim(cube), c(2L, 3L, 4L)))
   ok(identical(attr(cube, "wavelengths"), c(450, 550, 650, 750)))
+  subset <- call("mesu_image", measurement, "cube", 2:1, c(3L, 1L), c(4L, 2L), FALSE)
+  ok(identical(as.vector(subset), as.vector(cube[2:1, c(3, 1), c(4, 2)])))
+  ok(identical(attr(subset, "wavelengths"), c(750, 550)))
+  ok(identical(call("mesu_image", measurement, "cube", NULL, NULL, NULL, TRUE),
+               attr(cube, "wavelengths")))
   for (row in 1:2) for (col in 1:3) for (band in 1:4) {
     index <- ((row - 1) * 3 + col - 1) * 4 + band - 1
     expected <- switch(scenario, index, 1000 + index, 3000000000 + index,

@@ -89,6 +89,59 @@ cuvis_export_envi(mesu, "output/")
 cuvis_shutdown()
 ```
 
+## Single shots, scans and sequences
+
+Initialise once in a fresh process. Pass the original recording explicitly.
+The optional companion directory may be on another volume. It is indexed
+without copying files or opening unrelated recordings.
+
+```r
+library(cuvis.r)
+cuvis_init()
+d <- cuvis_dataset("recording.cu3s", "companions")
+d$info
+table(d$assets$role)
+
+m <- cuvis_get_measurement(d$session, 1L)
+cuvis_get_metadata(m)
+cuvis_channels(m)
+if ("cube" %in% cuvis_channels(m)$key) {
+  spectrum <- cuvis_get_cube(m, rows = 1, cols = 1)
+  wavelength_nm <- cuvis_get_wavelengths(m)
+}
+dark <- cuvis_get_reference(d$session, "dark")
+cuvis_walk(d$session, function(m, i) {
+  if (is.null(m)) return(message("Dropped slot ", i))
+  md <- cuvis_get_metadata(m)
+  print(c(slot = i, sequence = md$session_info_sequence_no,
+          time_ms = md$capture_time, flags = md$measurement_flags))
+}, item_type = "all_frames")
+cuvis_shutdown()
+```
+
+Indices are one-based in R. The SDK's sequence numbers and frame identifiers
+are preserved separately. An absent nominal frame rate yields `NA`. Use the
+original capture timestamps for elapsed time. The frame walk discards callback
+results. Avoid keeping large arrays or handles between calls. A selection
+reduces the R allocation, while the SDK can still decode an entire image.
+
+Use `cuvis_read_channel(m, key)` for listed preview, pan, quality, sensor,
+GPS or text data. Some recordings need explicit processing to produce a
+cube. A standalone calibration spectrum may have only a calibration channel.
+For recordings with more references than frames, prefer named reference
+lookup because indexed access can fail in the SDK. Review the measurement
+flags and the optional `cube_info_layer` before quantitative analysis.
+
+SDK reflectance is stored as counts. Divide by 10000 once for fractional
+reflectance and retain out-of-range values for quality review. Raw mode
+returns a reconstructed cube without reference correction. A presentation
+video has its own time base and cannot supply spectral measurements.
+
+ENVI and TIFF exports select every band at unit gain. Session export retains
+the processed cube when present and may require substantially more disk space.
+Use a new directory per exported frame. The original recording remains the
+source of session timing and reference identity.
+
 ## Full Calibration Workflow
 
 ```r

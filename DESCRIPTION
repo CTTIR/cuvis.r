@@ -1,6 +1,6 @@
 Package: cuvis.r
 Title: Interface to the Cubert 'CUVIS' Hyperspectral Imaging SDK
-Version: 0.2.0
+Version: 0.2.0.9000
 Authors@R: c(
     person("R.", "Heller", , "raban.heller@uni-ulm.de", role = c("aut", "cre", "cph"),
       comment = c(affiliation = "Ulm University")),
@@ -29,10 +29,13 @@ Depends:
     R (>= 4.1.0)
 Imports:
     cli (>= 3.4.0),
-    rlang
+    openssl,
+    rlang,
+    tools
 Suggests:
     testthat (>= 3.1.7),
     withr,
+    tiff,
     knitr,
     rmarkdown,
     covr

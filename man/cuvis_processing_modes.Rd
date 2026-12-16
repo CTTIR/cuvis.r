@@ -18,10 +18,10 @@ Used internally by \code{\link[=cuvis_reprocess]{cuvis_reprocess()}}.
 }
 \details{
 \itemize{
-\item \code{Raw} (0): Raw sensor data, no processing
+\item \code{Raw} (0): Reconstructed cube without reference correction
 \item \code{DarkSubtract} (1): Dark current subtracted
-\item \code{Reflectance} (2): Normalised reflectance (0-1)
-\item \code{SpectralRadiance} (3): Calibrated to physical radiance (W/m^2/sr/nm)
+\item \code{Reflectance} (2): Reflectance counts (10000 = 100\%)
+\item \code{SpectralRadiance} (3): Calibrated to physical radiance (W/m^2/sr/um)
 \item \code{Preview} (5): Low-resolution preview only
 }
 }

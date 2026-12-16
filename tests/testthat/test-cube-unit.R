@@ -8,23 +8,17 @@ test_that("cuvis_get_cube rejects non-measurement input", {
   expect_error(cuvis_get_cube("not a measurement"))
 })
 
-test_that("cuvis_get_wavelengths extracts the wavelengths attribute", {
-  cube <- array(0, dim = c(2, 2, 3))
-  attr(cube, "wavelengths") <- c(450, 550, 650)
-
-  local_mocked_bindings(cuvis_get_cube = function(measurement) cube)
-
-  m <- structure(list(handle = "h"), class = "cuvis_measurement")
-  wl <- cuvis_get_wavelengths(m)
-  expect_identical(wl, c(450, 550, 650))
-})
-
-test_that("cuvis_get_wavelengths returns NULL when attribute is absent", {
-  local_mocked_bindings(
-    cuvis_get_cube = function(measurement) array(0, dim = c(1, 1, 1))
-  )
-  m <- structure(list(handle = "h"), class = "cuvis_measurement")
-  expect_null(cuvis_get_wavelengths(m))
+test_that("wavelengths are requested without copying a cube", {
+  for (wl in list(c(450, 550, 650), NULL)) {
+    fixture <- native_fixture(function(name, handle, key, rows, cols, bands, only) {
+      expect_identical(name, "rcuvis_mesu_image")
+      expect_identical(key, "cube")
+      expect_true(only)
+      wl
+    }, c("cuvis_get_wavelengths", ".cuvis_image"))
+    m <- structure(list(handle = "h"), class = "cuvis_measurement")
+    expect_identical(fixture$cuvis_get_wavelengths(m), wl)
+  }
 })
 
 test_that("cuvis_get_cube names the offending argument", {

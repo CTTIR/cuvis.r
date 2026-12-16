@@ -49,6 +49,12 @@ SEXP rcuvis_mesu_get_data_count(SEXP mesu_xp);
 SEXP rcuvis_mesu_get_cube(SEXP mesu_xp);
 SEXP rcuvis_mesu_deep_copy(SEXP mesu_xp);
 
+SEXP rcuvis_session_mode(SEXP session);
+SEXP rcuvis_session_reference(SEXP session, SEXP type);
+SEXP rcuvis_mesu_image_shape(SEXP mesu, SEXP key);
+SEXP rcuvis_mesu_image(SEXP mesu, SEXP key, SEXP rows, SEXP cols, SEXP bands, SEXP wavelengths_only);
+SEXP rcuvis_mesu_channels(SEXP mesu);
+SEXP rcuvis_mesu_aux(SEXP mesu, SEXP key, SEXP type);
 /* Processing context functions */
 SEXP rcuvis_proc_create_from_session(SEXP session_xp, SEXP load_refs);
 SEXP rcuvis_proc_create_from_mesu(SEXP mesu_xp, SEXP load_refs);

@@ -76,6 +76,7 @@ SEXP rcuvis_session_get_fps(SEXP session_xp) {
         session_xp, cuvis_session_tag, "session");
     double fps = 0.0;
     int status = cuvis_session_file_get_fps(handle, &fps);
+    if (status == status_not_available) return Rf_ScalarReal(NA_REAL);
     rcuvis_check_status(status, "cuvis_session_file_get_fps");
     return Rf_ScalarReal(fps);
 #else
@@ -91,10 +92,42 @@ SEXP rcuvis_session_get_hash(SEXP session_xp) {
     char hash[CUVIS_MAXBUF];
     memset(hash, 0, sizeof(hash));
     int status = cuvis_session_file_get_hash(handle, hash);
+    if (status == status_not_available) return Rf_ScalarString(NA_STRING);
     rcuvis_check_status(status, "cuvis_session_file_get_hash");
     return Rf_ScalarString(Rf_mkChar(hash));
 #else
     Rf_error("cuvis.r was installed without the CUVIS SDK.");
     return R_NilValue;
+#endif
+}
+
+SEXP rcuvis_session_mode(SEXP session) {
+#ifndef CUVIS_STUB
+    CUVIS_SESSION_FILE handle = (CUVIS_SESSION_FILE)(intptr_t)rcuvis_get_handle(
+        session, cuvis_session_tag, "session");
+    CUVIS_OPERATION_MODE mode;
+    int status = cuvis_session_file_get_operation_mode(handle, &mode);
+    if (status == status_not_available) return Rf_ScalarInteger(NA_INTEGER);
+    rcuvis_check_status(status, "cuvis_session_file_get_operation_mode");
+    return Rf_ScalarInteger(mode);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}
+
+SEXP rcuvis_session_reference(SEXP session, SEXP type) {
+#ifndef CUVIS_STUB
+    CUVIS_SESSION_FILE handle = (CUVIS_SESSION_FILE)(intptr_t)rcuvis_get_handle(
+        session, cuvis_session_tag, "session");
+    CUVIS_MESU result = 0;
+    int ref = rcuvis_integer(type, "type");
+    if (ref < Reference_Dark || ref > Reference_Distance) Rf_error("Invalid reference type");
+    int status = cuvis_session_file_get_reference_mesu(handle, 0, (CUVIS_REFERENCE_TYPE)ref, &result);
+    if (status == status_no_measurement) return R_NilValue;
+    rcuvis_check_status(status, "cuvis_session_file_get_reference_mesu");
+    extern void mesu_finalizer(SEXP xp);
+    return rcuvis_make_handle((void *)(intptr_t)result, cuvis_mesu_tag, mesu_finalizer);
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
 #endif
 }

@@ -1,3 +1,16 @@
+# cuvis.r (development version)
+
+* Index original slots and read native channels with separate frame and pixel
+  quality fields, explicit processing and SDK provenance.
+* Read selected rows, columns and bands without creating a full R array.
+  Wavelength queries skip the pixel copy.
+* Inspect session timing, original frame identifiers, references by type
+  and auxiliary channels. Missing nominal frame rates now yield `NA`.
+* Walk frame slots in order and catalogue companion media separately.
+* Fix zero-band ENVI and TIFF exports by selecting all bands at unit gain.
+  Session exports now retain processed data and can be larger.
+* Document the SDK's reflectance count scale and add export readback tests.
+
 # cuvis.r 0.2.0
 
 ## CRAN preparation

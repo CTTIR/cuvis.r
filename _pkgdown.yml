@@ -23,8 +23,14 @@ reference:
     desc: Open `.cu3s` session files and read measurements and their metadata.
     contents:
       - cuvis_session
+      - cuvis_dataset
       - cuvis_session_count
       - cuvis_session_fps
+      - cuvis_session_info
+      - cuvis_walk
+      - cuvis_slot_index
+      - cuvis_read_slot
+      - cuvis_channels
       - cuvis_get_measurement
       - cuvis_get_metadata
   - title: Calibration and processing

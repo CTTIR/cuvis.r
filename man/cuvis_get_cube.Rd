@@ -4,10 +4,14 @@
 \alias{cuvis_get_cube}
 \title{Extract Hyperspectral Cube from a Measurement}
 \usage{
-cuvis_get_cube(measurement)
+cuvis_get_cube(measurement, rows = NULL, cols = NULL, bands = NULL)
 }
 \arguments{
 \item{measurement}{A cuvis_measurement object.}
+
+\item{rows, cols, bands}{Optional one-based indices. Order and duplicates
+are preserved. The SDK reads the image, but only selected values are
+copied to R. A single band or pixel retains all three dimensions.}
 }
 \value{
 A numeric 3D array with dimensions \verb{[rows, cols, bands]}.
@@ -22,8 +26,9 @@ Returns the 3D data cube as an R array with wavelength metadata.
 The first index is the image row (the \code{y} coordinate of the SDK image
 buffer, first image line first), the second the column (\code{x}) and the third
 the band. Values are returned as doubles whatever the storage type of the
-SDK buffer. Process the measurement with \code{\link[=cuvis_reprocess]{cuvis_reprocess()}} before
-extracting the cube, as in the example.
+SDK buffer. Reflectance uses 10000 counts per unit. To change processing
+level, call \code{\link[=cuvis_reprocess]{cuvis_reprocess()}} before extraction. A stored cube can be
+read directly without recalibration.
 
 \code{\link[graphics:image]{graphics::image()}} draws the first index of a matrix along the x axis from
 the bottom, so a band shown with \code{image(cube[, , i])} appears rotated. See

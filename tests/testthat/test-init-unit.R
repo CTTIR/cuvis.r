@@ -75,30 +75,30 @@ test_that("default settings prefer CUVIS_SETTINGS", {
   expect_identical(cuvis.r:::.cuvis_default_settings(), settings)
 })
 
+# Exercise discovery independently of any system-wide installation.
+isolated_settings <- cuvis.r:::.cuvis_default_settings
+environment(isolated_settings) <- list2env(list(dir.exists = function(paths) {
+  paths <- as.character(paths)
+  startsWith(paths, tempdir()) & base::dir.exists(paths)
+}), parent = environment(isolated_settings))
+
 test_that("default settings use a CUVIS installation that carries factory data", {
-  skip_if(any(dir.exists(c("/etc/cuvis", "/usr/local/etc/cuvis",
-                           "C:/ProgramData/cuvis"))),
-          "a system-wide CUVIS settings directory exists on this machine")
   root <- withr::local_tempdir()
   dir.create(file.path(root, "settings", "factory"), recursive = TRUE)
   withr::local_envvar(c(CUVIS_SETTINGS = "", CUVIS = root))
-  expect_identical(cuvis.r:::.cuvis_default_settings(),
+  expect_identical(isolated_settings(),
                    file.path(root, "settings"))
   # an existing candidate without factory/ or user/ is still preferred to a
   # temporary directory
   unlink(file.path(root, "settings", "factory"), recursive = TRUE)
-  expect_identical(cuvis.r:::.cuvis_default_settings(),
+  expect_identical(isolated_settings(),
                    file.path(root, "settings"))
 })
 
 test_that("default settings warn before falling back to a temporary directory", {
-  skip_if(any(dir.exists(c("/etc/cuvis", "/usr/local/etc/cuvis",
-                           "C:/ProgramData/cuvis",
-                           "C:/Program Files/Cubert GmbH/Cuvis/settings"))),
-          "a system-wide CUVIS settings directory exists on this machine")
   withr::local_envvar(c(CUVIS_SETTINGS = "", CUVIS = ""))
   expect_warning(
-    settings <- cuvis.r:::.cuvis_default_settings(),
+    settings <- isolated_settings(),
     "No CUVIS settings directory found"
   )
   expect_identical(settings, tempdir())
