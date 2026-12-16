@@ -19,6 +19,10 @@
   cbind(ch, as.data.frame(shapes))
 }
 
+.cuvis_temperature <- function(x) {
+  if (length(x) == 1L && is.finite(x) && x != 0) x else NA_real_
+}
+
 .cuvis_slot_row <- function(session, i, sha) {
   row <- data.frame(slot = i, source_sha256 = sha, status = "missing",
     error_class = NA_character_, compressed_index = NA_integer_,
@@ -47,7 +51,7 @@
       row$sensor_frame_id <- as.character(sensor$raw_frame_id)
       row$readout_time_ms <- sensor$readout_time
       row$gain <- sensor$gain
-      row$temperature <- sensor$temperature
+      row$temperature <- .cuvis_temperature(sensor$temperature)
     }
     if (any(ch$key == "cube" & !is.na(ch$bands))) {
       wl <- cuvis_get_wavelengths(m)
@@ -76,6 +80,8 @@
 #'   frame and sensor identifiers, millisecond timestamps, flags, modes,
 #'   acquisition fields and a channels list column. A compressed index is
 #'   provided only when the mapping to no-gaps indices is established.
+#'   Sensor temperature zero is the SDK sentinel for unavailable and returns
+#'   `NA`. Read the sensor channel directly to inspect the original value.
 #' @export
 cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
   info <- cuvis_session_info(session)
@@ -222,10 +228,10 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
                             bands = NULL, mode = "stored", allow_recalib = FALSE,
                             quality_layout = "sdk", effective_quality_layout = "sdk") {
   .cuvis_flag(allow_recalib, "allow_recalib")
-  if (!is.character(mode) || length(mode) != 1L ||
+  if (!is.character(mode) || length(mode) != 1L || !is.null(dim(mode)) ||
       !mode %in% c("stored", names(.proc_mode_lookup))) cli_abort("Unknown slot processing mode.")
   if (mode == "stored" && allow_recalib) cli_abort("Stored reads cannot recalibrate.")
-  if (!is.character(key) || length(key) != 1L || is.na(key) || !nzchar(key)) {
+  if (!is.character(key) || length(key) != 1L || !is.null(dim(key)) || is.na(key) || !nzchar(key)) {
     cli_abort("Supply one channel key.")
   }
   layout_ok <- function(x) {
@@ -239,6 +245,10 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
     cli_abort("Invalid quality layout for this channel or processing mode.",
               class = "cuvis_error_quality")
   }
+  # Validate the request before touching a measurement, even at a gap.
+  .cuvis_indices(rows, "rows")
+  .cuvis_indices(cols, "cols")
+  .cuvis_indices(bands, "bands")
   m <- cuvis_get_measurement(session, slot, "all_frames")
   ans <- list(status = "missing", slot = as.integer(slot), key = key, values = NULL,
               wavelengths = NULL, quality = NULL, frame_flags = NA_integer_,

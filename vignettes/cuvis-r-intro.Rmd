@@ -43,6 +43,7 @@ resource_files:
 
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
+  dev.args = list(bg = "white"),
   collapse = TRUE,
   comment = "#>",
   eval = FALSE
@@ -67,6 +68,110 @@ stub build. Session examples require the SDK and your own recording.
 processing, and exporting hyperspectral imaging data from Cubert snapshot
 cameras. It mirrors the API of
 [cuvis.python](https://github.com/cubert-hyperspectral/cuvis.python).
+
+## Example 1. Which spectra can describe a region?
+
+This synthetic 8 × 12 grid has three bands, nine underflow warnings, two
+saturated pixels and two unresolved words. The unusually high patch tests
+how much the exclusions change a mean. Keep the numbers and the status
+grid separate so the original counts remain available for inspection.
+
+```{r region-data, eval=TRUE}
+library(cuvis.r)
+signal <- outer(1:8, 1:12, function(row, col) 300 + 14 * row + 9 * col)
+counts <- array(c(signal, 2 * signal, 3 * signal), c(8, 12, 3))
+counts[2:4, 8:10, ] <- 3000
+q <- matrix(0L, 8, 12)
+q[2:4, 8:10] <- 16L
+q[6, 3:4] <- 1L
+q[7, 9] <- 128L
+q[7, 10] <- NA_integer_
+check <- cuvis_quality(0L, q, domain = "native")
+keep <- !is.na(check$eligible) & check$eligible
+stopifnot(sum(keep) == 83, sum(is.na(check$eligible)) == 2)
+data.frame(
+  band = 1:3,
+  all_96 = apply(counts, 3, mean),
+  supported_83 = apply(counts, 3, function(b) mean(b[keep]))
+)
+```
+
+```{r region-map, eval=TRUE, fig.width=7.2, fig.height=3.45, out.width="100%", dpi=144, fig.alt="A bright rectangular patch at upper right has underflow flags. Two lower pixels are excluded and two others have unresolved quality."}
+state <- ifelse(is.na(check$eligible), 3L, ifelse(keep, 1L, 2L))
+status_colours <- c("#00796b", "#a93421", "#e7ae42")
+op <- par(mfrow = c(1, 2), mar = c(4, 2, 2.4, 0.6), cex = 0.84)
+panel <- function(z, palette, title) {
+  image(1:12, 1:8, t(z), ylim = c(8.5, 0.5), asp = 1,
+        col = palette, xlab = "", ylab = "", main = title, yaxt = "n")
+  axis(2, at = c(1, 3, 5, 8), las = 1)
+}
+panel(counts[, , 2], hcl.colors(64, "viridis"), "Band 2 in stored counts")
+mtext("Dark to light, 646 to 3,000 counts", side = 1, line = 2.4)
+panel(state, status_colours, "Whole-spectrum support")
+legend("bottom", inset = c(0, -0.28), xpd = NA, horiz = TRUE,
+       legend = c("Use", "Exclude", "Unknown"), fill = status_colours,
+       bty = "n", cex = 0.85)
+par(op)
+```
+
+The mean drops in all three bands. Removing the bright patch alone
+would miss the two saturated pixels in row 6. Only a separate, verified
+quality plane can establish which positions are flagged. The reader
+preserves SDK order by default. Use `quality_layout = "column_major"`
+only with independent evidence for that specific recording and plane.
+A cropped matrix cannot determine the full-grid reindexing.
+
+## Example 2. Can two time points be connected?
+
+Here a synthetic recording contains a dropped slot and one clock reversal.
+The two temperature warnings permit descriptive native reads where local
+words are clean. The stricter policy excludes those same frames. Retain the
+physical positions and elapsed milliseconds so a reader can see both gaps.
+
+```{r timing-data, eval=TRUE}
+frames <- data.frame(
+  slot = 1:8,
+  ms = c(0, 38, 82, NA, 165, 211, 202, 249),
+  frame_word = c(0, 0, 80, NA, 0, 80, 0, 0),
+  centre = c(320, 365, 345, NA, 380, 420, 395, 460)
+)
+support <- function(domain) {
+  vapply(frames$frame_word, function(word) {
+    if (is.na(word)) return(NA)
+    cuvis_quality(word, matrix(0L), domain)$eligible[1]
+  }, logical(1))
+}
+frames$native <- support("native")
+frames$strict <- support("reflectance")
+left <- head(frames$slot, -1)
+right <- left + 1L
+join <- which(frames$native[left] & frames$native[right] &
+                diff(frames$ms) > 0)
+stopifnot(identical(join, c(1L, 2L, 5L, 7L)))
+frames
+```
+
+```{r timing-plot, eval=TRUE, fig.width=7, fig.height=3.5, dpi=144, out.width="100%", fig.alt="Seven points form three separate segments. Slot 4 is missing and time reverses from slot 6 to 7. Orange triangles mark two temperature warnings."}
+op <- par(mar = c(4.2, 4.5, 2, 1))
+with(frames, {
+  plot(ms, centre, type = "n", xlab = "Elapsed time (ms)",
+       ylab = "Centre pixel (counts)", ylim = c(305, 492), las = 1)
+  segments(ms[join], centre[join], ms[join + 1], centre[join + 1],
+           col = "#173451", lwd = 2)
+  points(ms, centre, pch = ifelse(strict, 16, 17), cex = 1.3,
+         col = ifelse(strict, "#00796b", "#b94c14"))
+  text(ms, centre, labels = slot, pos = ifelse(slot == 7, 1, 3), cex = 0.85)
+  legend("topleft", c("Clear words", "Native only"), pch = c(16, 17),
+         col = c("#00796b", "#b94c14"), bty = "n")
+})
+par(op)
+```
+
+Slots 6 and 7 change order on the clock axis. Preserve their original
+indices and investigate timing before estimating rates. Neither a nominal
+frame rate nor interpolation establishes the missing observation.
+For recorded analysis see the
+[hypervideoR replay guide](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd).
 
 ## Prerequisites
 
@@ -148,7 +253,7 @@ strict$eligible
 native$eligible
 ```
 
-Frame 80 reports both dark and white temperature mismatches. Under the
+Frame word 80 reports both dark and white temperature mismatches. Under the
 native policy only a known clean pixel supports description of stored
 spectral numbers here. Word 24 carries both underflow warnings. Word 128
 has an unknown bit. Missing evidence stays unresolved unless a known
@@ -170,6 +275,11 @@ joint <- original$eligible & effective$eligible
 which(joint, arr.ind = TRUE)
 ```
 
+If a recorded cube exists, the original and effective grids must have
+independent alignment evidence. Set `effective_quality_layout` separately
+when needed. A source containing only sensor data has no original
+spectral quality plane. Keep this absence explicit.
+
 These flags alone cannot establish reference identity, calibrated units
 or physiological validity. Check the sensor geometry and calibration
 records before comparing the measurements.
@@ -180,7 +290,8 @@ Session files contain one or more measurements. Access them by index
 (1-based):
 
 ```{r mesu}
-mesu <- cuvis_get_measurement(session, 1)
+mesu <- cuvis_get_measurement(session, 1L, "all_frames")
+stopifnot(!is.null(mesu))
 print(mesu)
 ```
 
@@ -200,8 +311,8 @@ The hyperspectral data cube is returned as a 3D R array
 `[rows, cols, bands]` with wavelength metadata attached:
 
 ```{r cube}
-# First, process to generate the cube
 ctx <- cuvis_processing_context(session)
+stopifnot(cuvis_can_process(ctx, mesu, "raw"))
 cuvis_reprocess(ctx, mesu, mode = "raw")
 
 cube <- cuvis_get_cube(mesu)
@@ -212,7 +323,7 @@ attr(cube, "wavelengths")        # wavelengths in nm
 You can subset bands, compute means, or use standard R array operations:
 
 ```{r ops}
-# Mean value per band: the spectrum averaged over the whole image
+# Unfiltered diagnostic, including all flagged values
 band_means <- apply(cube, 3, mean, na.rm = TRUE)
 
 # Extract a single band (e.g., band 30)

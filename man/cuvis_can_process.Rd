@@ -16,7 +16,7 @@ cuvis_can_process(
 
 \item{measurement}{A cuvis_measurement to reprocess.}
 
-\item{mode}{Character. Target processing mode: \code{"reflectance"} (default),
+\item{mode}{Exact target processing mode, \code{"reflectance"} (default),
 \code{"spectral_radiance"}, \code{"dark_subtract"}, \code{"raw"}, or \code{"preview"}.}
 
 \item{allow_recalib}{Logical. Allow recalibration if needed. Default \code{FALSE}.}

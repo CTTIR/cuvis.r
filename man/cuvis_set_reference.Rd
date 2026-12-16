@@ -4,19 +4,17 @@
 \alias{cuvis_set_reference}
 \title{Set a Calibration Reference}
 \usage{
-cuvis_set_reference(
-  ctx,
-  measurement,
-  type = c("dark", "white", "white_dark", "sprad", "distance")
-)
+cuvis_set_reference(ctx, measurement, type = NULL)
 }
 \arguments{
 \item{ctx}{A cuvis_processing_context object.}
 
 \item{measurement}{A cuvis_measurement object (the reference frame).}
 
-\item{type}{Character. One of \code{"dark"}, \code{"white"}, \code{"white_dark"},
-\code{"sprad"}, or \code{"distance"}.}
+\item{type}{Exact role name, one of \code{"dark"}, \code{"white"}, \code{"white_dark"},
+\code{"sprad"}, or \code{"distance"}. Only a typed \code{\link[=cuvis_get_reference]{cuvis_get_reference()}} result
+can supply its role automatically. A conflicting role is rejected.
+Verify reference identity, exposure, geometry and calibration independently.}
 }
 \value{
 Invisible \code{ctx}. The reference is stored in the SDK processing

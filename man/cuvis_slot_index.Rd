@@ -18,6 +18,8 @@ A data frame with status (ok, missing or error), one-based slot,
 frame and sensor identifiers, millisecond timestamps, flags, modes,
 acquisition fields and a channels list column. A compressed index is
 provided only when the mapping to no-gaps indices is established.
+Sensor temperature zero is the SDK sentinel for unavailable and returns
+\code{NA}. Read the sensor channel directly to inspect the original value.
 }
 \description{
 Preserves missing slots, decoder errors and decimal string identifiers.

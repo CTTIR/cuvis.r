@@ -4,15 +4,12 @@
 \alias{cuvis_has_reference}
 \title{Check if a Reference is Set}
 \usage{
-cuvis_has_reference(
-  ctx,
-  type = c("dark", "white", "white_dark", "sprad", "distance")
-)
+cuvis_has_reference(ctx, type = "dark")
 }
 \arguments{
 \item{ctx}{A cuvis_processing_context object.}
 
-\item{type}{Character. Reference type to check: \code{"dark"}, \code{"white"},
+\item{type}{Exact reference type to check, \code{"dark"}, \code{"white"},
 \code{"white_dark"}, \code{"sprad"} or \code{"distance"}.}
 }
 \value{

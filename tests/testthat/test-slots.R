@@ -42,3 +42,19 @@ test_that("stored slot reading retains native counts and quality and never proce
   expect_error(cuvis_read_slot(NULL, 1, allow_recalib = TRUE), "recalibrate")
   expect_error(cuvis_read_slot(NULL, 1, mode = "ref"), "Unknown")
 })
+
+test_that("invalid selectors fail before gap or SDK lookup", {
+  local_mocked_bindings(cuvis_get_measurement = function(...) fail("unexpected SDK read"))
+  expect_error(cuvis_read_slot(NULL, 1, rows = 0), "positive")
+  expect_error(cuvis_read_slot(NULL, 1, cols = NA_real_), "positive")
+  expect_error(cuvis_read_slot(NULL, 1, bands = matrix(1)), "positive")
+  expect_error(cuvis_read_slot(NULL, 1, mode = matrix("stored")), "Unknown")
+  expect_error(cuvis_read_slot(NULL, 1, key = matrix("cube")), "key")
+})
+
+test_that("the slot index respects the SDK temperature sentinel", {
+  expect_identical(.cuvis_temperature(0), NA_real_)
+  expect_identical(.cuvis_temperature(-1), -1)
+  expect_identical(.cuvis_temperature(NA_real_), NA_real_)
+  expect_identical(.cuvis_temperature(23), 23)
+})

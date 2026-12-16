@@ -57,8 +57,7 @@ cuvis_can_process <- function(ctx, measurement, mode = "reflectance",
     .cuvis_sha(c(md$product_name, md$serial_number))
   }
   # The SDK documents zero as "not applicable" for sensor temperature.
-  temp <- info$temperature
-  if (!is.finite(temp) || temp == 0) temp <- NA_real_
+  temp <- .cuvis_temperature(info$temperature)
   data.frame(
     frame_flags = md$measurement_flags, mode = md$processing_mode,
     integration_time_ms = md$integration_time,

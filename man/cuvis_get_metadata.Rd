@@ -13,7 +13,8 @@ cuvis_get_metadata(measurement)
 A named list with fields: \code{name}, \code{path}, \code{comment},
 \code{integration_time} (ms), \code{averages}, \code{distance}, \code{serial_number},
 \code{product_name}, \code{assembly}, \code{processing_mode} (integer),
-\code{capture_time} (ms since epoch), \code{measurement_flags} (integer),
+\code{capture_time} (ms since epoch), \code{measurement_flags} (unsigned word,
+stored as a double above the signed integer range),
 \code{factory_calibration} (ms since epoch), \code{session_info_name},
 \code{session_info_session_no}, \code{session_info_sequence_no},
 \code{processing_mode_at_capture}, and \code{measurement_frame_id} (decimal string).

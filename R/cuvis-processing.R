@@ -36,14 +36,25 @@ cuvis_processing_context <- function(base, load_references = TRUE) {
   )
 }
 
+.cuvis_exact_choice <- function(value, choices, arg) {
+  if (!is.character(value) || length(value) != 1L || !is.null(dim(value)) ||
+      !value %in% choices) {
+    cli_abort("{.arg {arg}} should be one of {.or {.val {choices}}}.",
+              class = c("cuvis_error_bad_argument", "cuvis_error"))
+  }
+  unname(value)
+}
+
 #' Set a Calibration Reference
 #'
 #' Assigns a reference measurement (dark, white, etc.) to a processing context.
 #'
 #' @param ctx A cuvis_processing_context object.
 #' @param measurement A cuvis_measurement object (the reference frame).
-#' @param type Character. One of `"dark"`, `"white"`, `"white_dark"`,
-#'   `"sprad"`, or `"distance"`.
+#' @param type Exact role name, one of `"dark"`, `"white"`, `"white_dark"`,
+#'   `"sprad"`, or `"distance"`. Only a typed [cuvis_get_reference()] result
+#'   can supply its role automatically. A conflicting role is rejected.
+#'   Verify reference identity, exposure, geometry and calibration independently.
 #'
 #' @return Invisible `ctx`. The reference is stored in the SDK processing
 #'   context behind the external pointer, so it takes effect whether or not
@@ -61,12 +72,16 @@ cuvis_processing_context <- function(base, load_references = TRUE) {
 #'   }
 #' }
 #' @export
-cuvis_set_reference <- function(ctx, measurement,
-                                type = c("dark", "white", "white_dark",
-                                         "sprad", "distance")) {
+cuvis_set_reference <- function(ctx, measurement, type = NULL) {
   .cuvis_check_class(ctx, "cuvis_processing_context", "ctx")
   .cuvis_check_class(measurement, "cuvis_measurement", "measurement")
-  type <- match.arg(type)
+  recorded <- measurement[["reference_type"]]
+  if (is.null(type)) type <- recorded
+  type <- .cuvis_exact_choice(type, names(.ref_type_lookup), "type")
+  if (!is.null(recorded) && !identical(recorded, type)) {
+    cli_abort("Reference role conflicts with its recorded type.",
+              class = c("cuvis_error_reference", "cuvis_error"))
+  }
   type_int <- .ref_type_lookup[[type]]
   .cuvis_sdk_call(.Call("rcuvis_proc_set_reference", ctx$handle,
                         measurement$handle, type_int))
@@ -77,7 +92,7 @@ cuvis_set_reference <- function(ctx, measurement,
 #' Check if a Reference is Set
 #'
 #' @param ctx A cuvis_processing_context object.
-#' @param type Character. Reference type to check: `"dark"`, `"white"`,
+#' @param type Exact reference type to check, `"dark"`, `"white"`,
 #'   `"white_dark"`, `"sprad"` or `"distance"`.
 #' @return A single logical value: `TRUE` if the context holds a reference
 #'   of that type.
@@ -92,11 +107,9 @@ cuvis_set_reference <- function(ctx, measurement,
 #'   cuvis_has_reference(ctx, "white")
 #' }
 #' @export
-cuvis_has_reference <- function(ctx,
-                                type = c("dark", "white", "white_dark",
-                                         "sprad", "distance")) {
+cuvis_has_reference <- function(ctx, type = "dark") {
   .cuvis_check_class(ctx, "cuvis_processing_context", "ctx")
-  type <- match.arg(type)
+  type <- .cuvis_exact_choice(type, names(.ref_type_lookup), "type")
   type_int <- .ref_type_lookup[[type]]
   .cuvis_sdk_call(.Call("rcuvis_proc_has_reference", ctx$handle, type_int))
 }
@@ -108,7 +121,7 @@ cuvis_has_reference <- function(ctx,
 #'
 #' @param ctx A cuvis_processing_context with references set.
 #' @param measurement A cuvis_measurement to reprocess.
-#' @param mode Character. Target processing mode: `"reflectance"` (default),
+#' @param mode Exact target processing mode, `"reflectance"` (default),
 #'   `"spectral_radiance"`, `"dark_subtract"`, `"raw"`, or `"preview"`.
 #' @param allow_recalib Logical. Allow recalibration if needed. Default `FALSE`.
 #'
@@ -128,14 +141,12 @@ cuvis_has_reference <- function(ctx,
 #'   }
 #' }
 #' @export
-cuvis_reprocess <- function(ctx, measurement,
-                            mode = c("reflectance", "spectral_radiance",
-                                     "dark_subtract", "raw", "preview"),
+cuvis_reprocess <- function(ctx, measurement, mode = "reflectance",
                             allow_recalib = FALSE) {
   .cuvis_flag(allow_recalib, "allow_recalib")
   .cuvis_check_class(ctx, "cuvis_processing_context", "ctx")
   .cuvis_check_class(measurement, "cuvis_measurement", "measurement")
-  mode <- match.arg(mode)
+  mode <- .cuvis_exact_choice(mode, names(.proc_mode_lookup), "mode")
   mode_int <- .proc_mode_lookup[[mode]]
 
   # Check the references the requested mode needs before asking the SDK. Its
