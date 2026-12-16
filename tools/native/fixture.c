@@ -4,6 +4,8 @@
 #include <string.h>
 #include <math.h>
 static int scenario = 1;
+static int calibration_open = 0;
+static int factory_context_open = 0;
 static int overwrite_setting = -1;
 static int export_phase = 0;
 static uint8_t data8[24];
@@ -147,7 +149,10 @@ CUVIS_STATUS cuvis_proc_cont_create_from_session_file(CUVIS_SESSION_FILE session
     *out = load ? 4 : 5;
     return status_ok;
 }
-CUVIS_STATUS cuvis_proc_cont_free(CUVIS_PROC_CONT *handle) { *handle = 0; return status_ok; }
+CUVIS_STATUS cuvis_proc_cont_free(CUVIS_PROC_CONT *handle) {
+    if (*handle == 7) factory_context_open = 0;
+    *handle = 0; return status_ok;
+}
 CUVIS_STATUS cuvis_proc_cont_get_reference(CUVIS_PROC_CONT ctx, CUVIS_MESU *out,
     CUVIS_REFERENCE_TYPE type) {
     if (ctx != 4 || type != Reference_Dark) return status_not_available;
@@ -156,6 +161,11 @@ CUVIS_STATUS cuvis_proc_cont_get_reference(CUVIS_PROC_CONT ctx, CUVIS_MESU *out,
 }
 CUVIS_STATUS cuvis_proc_cont_is_capable(CUVIS_PROC_CONT ctx, CUVIS_MESU measurement,
     CUVIS_PROC_ARGS args, CUVIS_INT *out) {
+    if (ctx == 7) {
+        if (args.allow_recalib || args.processing_mode != Cube_Reflectance) abort();
+        *out = scenario != 36;
+        return status_ok;
+    }
     if (args.processing_mode == Preview) return status_error;
     *out = args.processing_mode == Cube_Raw ||
         (args.processing_mode == Cube_Reflectance && ctx == 4 && !args.allow_recalib);
@@ -167,10 +177,46 @@ CUVIS_STATUS cuvis_measurement_get_calib_id(CUVIS_MESU m, CUVIS_CHAR *out) {
 }
 CUVIS_STATUS cuvis_proc_cont_get_calib_id(CUVIS_PROC_CONT ctx, CUVIS_CHAR *out) {
     if (ctx == 5) return status_not_available;
+    if (scenario == 38) { strcpy(out, "different"); return status_ok; }
     strcpy(out, "calibration-A");
     return status_ok;
 }
 CUVIS_STATUS cuvis_measurement_get_capabilities(CUVIS_MESU m, CUVIS_INT *out) {
     *out = CUVIS_MODE_CAPABILITY_PROCESSING_REQUIRE_WHITEDARK_REFLECTANCE;
     return status_ok;
+}
+
+CUVIS_STATUS cuvis_calib_create_from_path(const CUVIS_CHAR *dir, CUVIS_CALIB *out) {
+    if (calibration_open || factory_context_open) abort();
+    calibration_open = 1;
+    *out = 6;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_calib_get_id(CUVIS_CALIB calibration, CUVIS_CHAR *out) {
+    strcpy(out, scenario == 34 ? "different" : "calibration-A");
+    return status_ok;
+}
+CUVIS_STATUS cuvis_calib_free(CUVIS_CALIB *calibration) {
+    if (factory_context_open || !calibration_open) abort();
+    calibration_open = 0;
+    *calibration = 0;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_create_from_calib(CUVIS_CALIB calibration, CUVIS_PROC_CONT *out) {
+    if (!calibration_open || factory_context_open) abort();
+    factory_context_open = 1;
+    *out = 7;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_has_reference(CUVIS_PROC_CONT ctx, CUVIS_REFERENCE_TYPE type,
+                                            CUVIS_INT *present) {
+    *present = scenario == 35 && type == Reference_White;
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_set_args(CUVIS_PROC_CONT ctx, CUVIS_PROC_ARGS args) {
+    if (ctx != 7 || args.processing_mode != Cube_Reflectance || args.allow_recalib) abort();
+    return status_ok;
+}
+CUVIS_STATUS cuvis_proc_cont_apply(CUVIS_PROC_CONT ctx, CUVIS_MESU m) {
+    return scenario == 37 ? status_error : status_ok;
 }

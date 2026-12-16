@@ -1,5 +1,9 @@
 # cuvis.r (development version)
 
+* Reconstruct a standalone sensor capture with `cuvis_read_snapshot()`
+  when the source files, references and matching factory are independently
+  pinned. Retain all original warnings and effective quality evidence.
+
 * Open standalone measurements with `cuvis_snapshot()` and query processing
   modes with `cuvis_can_process()`. Compare recorded references, explicit
   context copies and capture settings with `cuvis_calibration_audit()`.

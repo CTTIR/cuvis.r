@@ -24,6 +24,7 @@ reference:
     contents:
       - cuvis_session
       - cuvis_snapshot
+      - cuvis_read_snapshot
       - cuvis_dataset
       - cuvis_session_count
       - cuvis_session_fps

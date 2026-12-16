@@ -211,3 +211,75 @@ SEXP rcuvis_snapshot_load(SEXP path) {
     Rf_error("cuvis.r was installed without the CUVIS SDK.");
 #endif
 }
+
+/* A factory and its context are scoped to this one private measurement.
+   Never install role replacements or permit recalibration. */
+SEXP rcuvis_factory_reflectance(SEXP measurement, SEXP directory) {
+#ifndef CUVIS_STUB
+    CUVIS_MESU m = (CUVIS_MESU)(intptr_t)rcuvis_get_handle(
+        measurement, cuvis_mesu_tag, "measurement");
+    const char *path = rcuvis_string(directory, "factory directory");
+    CUVIS_CHAR src[CUVIS_MAXBUF] = {0}, factory[CUVIS_MAXBUF] = {0},
+                context[CUVIS_MAXBUF] = {0};
+    CUVIS_CALIB cal = 0;
+    CUVIS_PROC_CONT ctx = 0;
+    CUVIS_INT capable = 0;
+    CUVIS_PROC_ARGS args;
+    memset(&args, 0, sizeof(args));
+    args.processing_mode = Cube_Reflectance;
+    int mask[2] = {0, 0}, status = status_ok;
+    const char *failed = NULL;
+#define TRY_FACTORY(call) do { status = (call); if (status != status_ok) { \
+    failed = #call; goto done; } } while (0)
+    TRY_FACTORY(cuvis_measurement_get_calib_id(m, src));
+    TRY_FACTORY(cuvis_calib_create_from_path(path, &cal));
+    TRY_FACTORY(cuvis_calib_get_id(cal, factory));
+    if (!src[0] || !memchr(src, 0, sizeof(src)) || strncmp(src, factory, sizeof(src))) {
+        failed = "Missing or mismatched factory calibration ID";
+        goto done;
+    }
+    TRY_FACTORY(cuvis_proc_cont_create_from_calib(cal, &ctx));
+    TRY_FACTORY(cuvis_proc_cont_get_calib_id(ctx, context));
+    if (strncmp(src, context, sizeof(src))) {
+        failed = "Mismatched processing context calibration ID";
+        goto done;
+    }
+    for (int pass = 0; pass <= 1; pass++) {
+        for (int k = Reference_Dark; k <= Reference_Distance; k++) {
+            CUVIS_INT present = 0;
+            TRY_FACTORY(cuvis_proc_cont_has_reference(ctx, (CUVIS_REFERENCE_TYPE)k, &present));
+            if (present) mask[pass] |= 1 << k;
+        }
+        if (pass) break;
+        if (mask[0]) {
+            failed = "Factory has explicit references outside the pinned snapshot";
+            goto done;
+        }
+        TRY_FACTORY(cuvis_proc_cont_is_capable(ctx, m, args, &capable));
+        if (!capable) {
+            failed = "SDK cannot process reflectance with this factory";
+            goto done;
+        }
+        TRY_FACTORY(cuvis_proc_cont_set_args(ctx, args));
+        TRY_FACTORY(cuvis_proc_cont_apply(ctx, m));
+    }
+done:
+#undef TRY_FACTORY
+    if (ctx) {
+        int rc = cuvis_proc_cont_free(&ctx);
+        if (!failed && rc != status_ok) failed = "Failed to release processing context";
+    }
+    if (cal) {
+        int rc = cuvis_calib_free(&cal);
+        if (!failed && rc != status_ok) failed = "Failed to release factory calibration";
+    }
+    if (failed) Rf_error("Factory processing failed: %s (status %d)", failed, status);
+    SEXP result = PROTECT(Rf_allocVector(INTSXP, 2));
+    INTEGER(result)[0] = mask[0];
+    INTEGER(result)[1] = mask[1];
+    UNPROTECT(1);
+    return result;
+#else
+    Rf_error("cuvis.r was installed without the CUVIS SDK.");
+#endif
+}

@@ -55,6 +55,15 @@ fails(call("proc_capable", ctx, snap, 5L, FALSE), "synthetic failure")
 fails(call("proc_capable", ctx, snap, 2L, NA), "TRUE or FALSE")
 fails(call("proc_reference", ctx, 5L), "Invalid reference type")
 fails(call("calibration_id", snap, TRUE), "processing_context handle")
+for (i in 34:38) {
+  session <- call("session_load", as.character(i))
+  fails(call("factory_reflectance", snap, "factory"),
+        c("mismatched factory", "explicit references", "cannot process",
+          "proc_cont_apply", "context calibration")[i - 33L])
+}
+session <- call("session_load", "39")
+ok(identical(call("factory_reflectance", snap, "factory"), c(0L, 0L)))
+fails(call("factory_reflectance", ctx, "factory"), "measurement handle")
 session <- call("session_load", "13")
 ok(identical(call("session_get_fps", session), NA_real_))
 ok(identical(call("session_get_hash", session), NA_character_))

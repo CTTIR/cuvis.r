@@ -173,6 +173,7 @@ static const R_CallMethodDef CallEntries[] = {
     {"rcuvis_capture_capabilities",   (DL_FUNC) &rcuvis_capture_capabilities,   1},
     {"rcuvis_aligned_quality",        (DL_FUNC) &rcuvis_aligned_quality,        4},
     {"rcuvis_snapshot_load",          (DL_FUNC) &rcuvis_snapshot_load,          1},
+    {"rcuvis_factory_reflectance",    (DL_FUNC) &rcuvis_factory_reflectance,    2},
     {"rcuvis_proc_apply",              (DL_FUNC) &rcuvis_proc_apply,              2},
     /* exporters */
     {"rcuvis_exporter_create_envi",    (DL_FUNC) &rcuvis_exporter_create_envi,    2},

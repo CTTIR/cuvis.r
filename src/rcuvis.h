@@ -69,6 +69,7 @@ SEXP rcuvis_proc_reference(SEXP ctx, SEXP type);
 SEXP rcuvis_calibration_id(SEXP handle, SEXP context);
 SEXP rcuvis_capture_capabilities(SEXP measurement);
 SEXP rcuvis_snapshot_load(SEXP path);
+SEXP rcuvis_factory_reflectance(SEXP measurement, SEXP directory);
 SEXP rcuvis_aligned_quality(SEXP mesu_xp, SEXP key, SEXP rows, SEXP cols);
 
 /* Exporter functions */
