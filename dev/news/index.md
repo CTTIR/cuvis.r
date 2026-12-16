@@ -2,6 +2,12 @@
 
 ## cuvis.r (development version)
 
+- Reconstruct a standalone sensor capture with
+  [`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_snapshot.md)
+  when the source files, references and matching factory are
+  independently pinned. Retain all original warnings and effective
+  quality evidence.
+
 - Open standalone measurements with
   [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_snapshot.md)
   and query processing modes with

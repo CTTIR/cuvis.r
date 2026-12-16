@@ -241,6 +241,19 @@ own evidence and separate `effective_quality_layout` choice. The
 original info channel remains available in SDK order through
 [`cuvis_read_channel()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_channels.md).
 
+## Recover a standalone sensor capture
+
+For a standalone `.cu3` capture with an unavailable processing context,
+[`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_snapshot.md)
+can request reflectance from a matching factory definition. Supply
+independently verified SHA-256 values for the capture, factory, any TIFF
+fragments and the original linked dark and white files. The reader
+checks device and calibration evidence and stages the definition alone.
+It never installs replacement references. Compare the returned
+`acquisition` with `references` and retain the original and resulting
+flags. A recovered cube can still carry temperature or other calibration
+warnings.
+
 ## Inspect the original reference context
 
 Use `cuvis_snapshot(path)` to read one standalone `.cu3` capture with
@@ -409,6 +422,8 @@ Open `.cu3s` session files and read measurements and their metadata.
   : Load a Cubert Session File
 - [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_snapshot.md)
   : Open a single measurement or reference file
+- [`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_snapshot.md)
+  : Reconstruct a pinned standalone sensor capture with its own factory
 - [`cuvis_dataset()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_dataset.md)
   : Open a recording and catalogue its companion files
 - [`cuvis_session_count()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_session_count.md)

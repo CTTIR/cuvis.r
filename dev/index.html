@@ -245,6 +245,11 @@
 <p>A quality grid can have the correct dimensions and the wrong spatial order. Verify the placement against independent evidence for the specific source. <code><a href="reference/cuvis_read_slot.html">cuvis_read_slot()</a></code> preserves SDK order by default. When evidence supports <code>quality_layout = "column_major"</code>, the reader maps stored quality on the full grid before window selection. A reconstructed plane requires its own evidence and separate <code>effective_quality_layout</code> choice. The original info channel remains available in SDK order through <code><a href="reference/cuvis_channels.html">cuvis_read_channel()</a></code>.</p>
 </div>
 <div class="section level2">
+<h2 id="recover-a-standalone-sensor-capture">Recover a standalone sensor capture<a class="anchor" aria-label="anchor" href="#recover-a-standalone-sensor-capture"></a>
+</h2>
+<p>For a standalone <code>.cu3</code> capture with an unavailable processing context, <code><a href="reference/cuvis_read_snapshot.html">cuvis_read_snapshot()</a></code> can request reflectance from a matching factory definition. Supply independently verified SHA-256 values for the capture, factory, any TIFF fragments and the original linked dark and white files. The reader checks device and calibration evidence and stages the definition alone. It never installs replacement references. Compare the returned <code>acquisition</code> with <code>references</code> and retain the original and resulting flags. A recovered cube can still carry temperature or other calibration warnings.</p>
+</div>
+<div class="section level2">
 <h2 id="inspect-the-original-reference-context">Inspect the original reference context<a class="anchor" aria-label="anchor" href="#inspect-the-original-reference-context"></a>
 </h2>
 <p>Use <code>cuvis_snapshot(path)</code> to read one standalone <code>.cu3</code> capture with its original fragments. For a session, audit the original slot before requesting a new reconstruction.</p>

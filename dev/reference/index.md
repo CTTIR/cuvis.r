@@ -23,6 +23,8 @@ Open `.cu3s` session files and read measurements and their metadata.
   : Load a Cubert Session File
 - [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_snapshot.md)
   : Open a single measurement or reference file
+- [`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_read_snapshot.md)
+  : Reconstruct a pinned standalone sensor capture with its own factory
 - [`cuvis_dataset()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_dataset.md)
   : Open a recording and catalogue its companion files
 - [`cuvis_session_count()`](https://cttir.github.io/cuvis.r/dev/reference/cuvis_session_count.md)
