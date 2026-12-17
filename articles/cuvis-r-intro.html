@@ -17,7 +17,8 @@
 <link href="../deps/JetBrains_Mono-0.5.0/font.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Getting Started with cuvis.r">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<meta property="og:title" content="Getting Started with cuvis.r">
 <meta name="theme-color" content="#1565c0">
 <script defer data-domain="cttir.github.io/cuvis.r" src="https://analytics.hellebo.de/js/script.file-downloads.outbound-links.js"></script>
 <!-- Package browser icons -->
@@ -37,7 +38,7 @@
     <!-- Standard logo aliases contain the named v5 light and dark hexes. -->
     <a class="navbar-brand me-2" href="../index.html"><img src="../logo.svg" alt="" class="themakr-navbar-logo" data-cttir-dark-src="../reference/figures/logo-dark.svg">cuvis.r</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.2.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,12 +113,139 @@
 <!-- cttir-vignette-logo: end -->
 <!-- badges: start -->
 <p><a href="https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://cttir.github.io/cuvis.r/"><img src="https://github.com/CTTIR/cuvis.r/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="https://app.codecov.io/gh/CTTIR/cuvis.r?branch=main" class="external-link"><img src="https://codecov.io/gh/CTTIR/cuvis.r/branch/main/graph/badge.svg" alt="Codecov test coverage"></a> <a href="https://opensource.org/licenses/Apache-2.0" class="external-link"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <!-- badges: end --></p>
+<p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
+<p>Start with the stored measurement. Check its slot, available channels
+and quality before deciding whether another reconstruction is
+appropriate.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">cuvis.r</span><span class="fu">::</span><span class="fu"><a href="../reference/cuvis_available.html">cuvis_available</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
+<p>The availability and synthetic quality checks run with a linked SDK
+or a stub build. Session examples require the SDK and your own
+recording.</p>
 <div class="section level2">
 <h2 id="overview">Overview<a class="anchor" aria-label="anchor" href="#overview"></a>
 </h2>
 <p><strong>cuvis.r</strong> provides R bindings to the Cubert CUVIS C
 SDK for reading, processing, and exporting hyperspectral imaging data
 from Cubert snapshot cameras. It mirrors the API of <a href="https://github.com/cubert-hyperspectral/cuvis.python" class="external-link">cuvis.python</a>.</p>
+</div>
+<div class="section level2">
+<h2 id="example-1--which-spectra-can-describe-a-region">Example 1. Which spectra can describe a region?<a class="anchor" aria-label="anchor" href="#example-1--which-spectra-can-describe-a-region"></a>
+</h2>
+<p>This synthetic 8 × 12 grid has three bands, nine underflow warnings,
+two saturated pixels and two unresolved words. The unusually high patch
+tests how much the exclusions change a mean. Keep the numbers and the
+status grid separate so the original counts remain available for
+inspection.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a></span><span class="op">)</span></span>
+<span><span class="co">#&gt; Note: Cubert CUVIS SDK not detected. Install from https://github.com/cubert-hyperspectral/cuvis.sdk/releases and set the CUVIS_SDK environment variable.</span></span>
+<span><span class="va">signal</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/outer.html" class="external-link">outer</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, <span class="kw">function</span><span class="op">(</span><span class="va">row</span>, <span class="va">col</span><span class="op">)</span> <span class="fl">300</span> <span class="op">+</span> <span class="fl">14</span> <span class="op">*</span> <span class="va">row</span> <span class="op">+</span> <span class="fl">9</span> <span class="op">*</span> <span class="va">col</span><span class="op">)</span></span>
+<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/array.html" class="external-link">array</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">signal</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">signal</span>, <span class="fl">3</span> <span class="op">*</span> <span class="va">signal</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8</span>, <span class="fl">12</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">counts</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">8</span><span class="op">:</span><span class="fl">10</span>, <span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">3000</span></span>
+<span><span class="va">q</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">8</span>, <span class="fl">12</span><span class="op">)</span></span>
+<span><span class="va">q</span><span class="op">[</span><span class="fl">2</span><span class="op">:</span><span class="fl">4</span>, <span class="fl">8</span><span class="op">:</span><span class="fl">10</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">16L</span></span>
+<span><span class="va">q</span><span class="op">[</span><span class="fl">6</span>, <span class="fl">3</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">1L</span></span>
+<span><span class="va">q</span><span class="op">[</span><span class="fl">7</span>, <span class="fl">9</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">128L</span></span>
+<span><span class="va">q</span><span class="op">[</span><span class="fl">7</span>, <span class="fl">10</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA_integer_</span></span>
+<span><span class="va">check</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="va">q</span>, domain <span class="op">=</span> <span class="st">"native"</span><span class="op">)</span></span>
+<span><span class="va">keep</span> <span class="op">&lt;-</span> <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">eligible</span><span class="op">)</span> <span class="op">&amp;</span> <span class="va">check</span><span class="op">$</span><span class="va">eligible</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">keep</span><span class="op">)</span> <span class="op">==</span> <span class="fl">83</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">eligible</span><span class="op">)</span><span class="op">)</span> <span class="op">==</span> <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  band <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>  all_96 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">counts</span>, <span class="fl">3</span>, <span class="va">mean</span><span class="op">)</span>,</span>
+<span>  supported_83 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">counts</span>, <span class="fl">3</span>, <span class="kw">function</span><span class="op">(</span><span class="va">b</span><span class="op">)</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">b</span><span class="op">[</span><span class="va">keep</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt;   band    all_96 supported_83</span></span>
+<span><span class="co">#&gt; 1    1  663.0938     419.9880</span></span>
+<span><span class="co">#&gt; 2    2 1044.9375     839.9759</span></span>
+<span><span class="co">#&gt; 3    3 1426.7812    1259.9639</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">state</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">check</span><span class="op">$</span><span class="va">eligible</span><span class="op">)</span>, <span class="fl">3L</span>, <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">keep</span>, <span class="fl">1L</span>, <span class="fl">2L</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">status_colours</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#00796b"</span>, <span class="st">"#a93421"</span>, <span class="st">"#e7ae42"</span><span class="op">)</span></span>
+<span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mfrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span>, mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4</span>, <span class="fl">2</span>, <span class="fl">2.4</span>, <span class="fl">0.6</span><span class="op">)</span>, cex <span class="op">=</span> <span class="fl">0.84</span><span class="op">)</span></span>
+<span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">z</span>, <span class="va">palette</span>, <span class="va">title</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/image.html" class="external-link">image</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">12</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>, <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">z</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">8.5</span>, <span class="fl">0.5</span><span class="op">)</span>, asp <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>        col <span class="op">=</span> <span class="va">palette</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">""</span>, main <span class="op">=</span> <span class="va">title</span>, yaxt <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">2</span>, at <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">3</span>, <span class="fl">5</span>, <span class="fl">8</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu">panel</span><span class="op">(</span><span class="va">counts</span><span class="op">[</span>, , <span class="fl">2</span><span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/grDevices/palettes.html" class="external-link">hcl.colors</a></span><span class="op">(</span><span class="fl">64</span>, <span class="st">"viridis"</span><span class="op">)</span>, <span class="st">"Band 2 in stored counts"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="st">"Dark to light, 646 to 3,000 counts"</span>, side <span class="op">=</span> <span class="fl">1</span>, line <span class="op">=</span> <span class="fl">2.4</span><span class="op">)</span></span>
+<span><span class="fu">panel</span><span class="op">(</span><span class="va">state</span>, <span class="va">status_colours</span>, <span class="st">"Whole-spectrum support"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"bottom"</span>, inset <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="op">-</span><span class="fl">0.28</span><span class="op">)</span>, xpd <span class="op">=</span> <span class="cn">NA</span>, horiz <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Use"</span>, <span class="st">"Exclude"</span>, <span class="st">"Unknown"</span><span class="op">)</span>, fill <span class="op">=</span> <span class="va">status_colours</span>,</span>
+<span>       bty <span class="op">=</span> <span class="st">"n"</span>, cex <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span></code></pre></div>
+<p><img src="cuvis-r-intro_files/figure-html/region-map-1.png" class="r-plt" alt="A bright rectangular patch at upper right has underflow flags. Two lower pixels are excluded and two others have unresolved quality." width="100%"></p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<p>The mean drops in all three bands. Removing the bright patch alone
+would miss the two saturated pixels in row 6. Only a separate, verified
+quality plane can establish which positions are flagged. The reader
+preserves SDK order by default. Use
+<code>quality_layout = "column_major"</code> only with independent
+evidence for that specific recording and plane. A cropped matrix cannot
+determine the full-grid reindexing.</p>
+</div>
+<div class="section level2">
+<h2 id="example-2--can-two-time-points-be-connected">Example 2. Can two time points be connected?<a class="anchor" aria-label="anchor" href="#example-2--can-two-time-points-be-connected"></a>
+</h2>
+<p>Here a synthetic recording contains a dropped slot and one clock
+reversal. The two temperature warnings permit descriptive native reads
+where local words are clean. The stricter policy excludes those same
+frames. Retain the physical positions and elapsed milliseconds so a
+reader can see both gaps.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">frames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  slot <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>,</span>
+<span>  ms <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">38</span>, <span class="fl">82</span>, <span class="cn">NA</span>, <span class="fl">165</span>, <span class="fl">211</span>, <span class="fl">202</span>, <span class="fl">249</span><span class="op">)</span>,</span>
+<span>  frame_word <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">80</span>, <span class="cn">NA</span>, <span class="fl">0</span>, <span class="fl">80</span>, <span class="fl">0</span>, <span class="fl">0</span><span class="op">)</span>,</span>
+<span>  centre <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">320</span>, <span class="fl">365</span>, <span class="fl">345</span>, <span class="cn">NA</span>, <span class="fl">380</span>, <span class="fl">420</span>, <span class="fl">395</span>, <span class="fl">460</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">support</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">domain</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">vapply</a></span><span class="op">(</span><span class="va">frames</span><span class="op">$</span><span class="va">frame_word</span>, <span class="kw">function</span><span class="op">(</span><span class="va">word</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">word</span><span class="op">)</span><span class="op">)</span> <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="cn">NA</span><span class="op">)</span></span>
+<span>    <span class="fu"><a href="../reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="va">word</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fl">0L</span><span class="op">)</span>, <span class="va">domain</span><span class="op">)</span><span class="op">$</span><span class="va">eligible</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span>
+<span>  <span class="op">}</span>, <span class="fu"><a href="https://rdrr.io/r/base/logical.html" class="external-link">logical</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="va">frames</span><span class="op">$</span><span class="va">native</span> <span class="op">&lt;-</span> <span class="fu">support</span><span class="op">(</span><span class="st">"native"</span><span class="op">)</span></span>
+<span><span class="va">frames</span><span class="op">$</span><span class="va">strict</span> <span class="op">&lt;-</span> <span class="fu">support</span><span class="op">(</span><span class="st">"reflectance"</span><span class="op">)</span></span>
+<span><span class="va">left</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">frames</span><span class="op">$</span><span class="va">slot</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">right</span> <span class="op">&lt;-</span> <span class="va">left</span> <span class="op">+</span> <span class="fl">1L</span></span>
+<span><span class="va">join</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">frames</span><span class="op">$</span><span class="va">native</span><span class="op">[</span><span class="va">left</span><span class="op">]</span> <span class="op">&amp;</span> <span class="va">frames</span><span class="op">$</span><span class="va">native</span><span class="op">[</span><span class="va">right</span><span class="op">]</span> <span class="op">&amp;</span></span>
+<span>                <span class="fu"><a href="https://rdrr.io/r/base/diff.html" class="external-link">diff</a></span><span class="op">(</span><span class="va">frames</span><span class="op">$</span><span class="va">ms</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="va">join</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1L</span>, <span class="fl">2L</span>, <span class="fl">5L</span>, <span class="fl">7L</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">frames</span></span>
+<span><span class="co">#&gt;   slot  ms frame_word centre native strict</span></span>
+<span><span class="co">#&gt; 1    1   0          0    320   TRUE   TRUE</span></span>
+<span><span class="co">#&gt; 2    2  38          0    365   TRUE   TRUE</span></span>
+<span><span class="co">#&gt; 3    3  82         80    345   TRUE  FALSE</span></span>
+<span><span class="co">#&gt; 4    4  NA         NA     NA     NA     NA</span></span>
+<span><span class="co">#&gt; 5    5 165          0    380   TRUE   TRUE</span></span>
+<span><span class="co">#&gt; 6    6 211         80    420   TRUE  FALSE</span></span>
+<span><span class="co">#&gt; 7    7 202          0    395   TRUE   TRUE</span></span>
+<span><span class="co">#&gt; 8    8 249          0    460   TRUE   TRUE</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">op</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>mar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">4.2</span>, <span class="fl">4.5</span>, <span class="fl">2</span>, <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/with.html" class="external-link">with</a></span><span class="op">(</span><span class="va">frames</span>, <span class="op">{</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">ms</span>, <span class="va">centre</span>, type <span class="op">=</span> <span class="st">"n"</span>, xlab <span class="op">=</span> <span class="st">"Elapsed time (ms)"</span>,</span>
+<span>       ylab <span class="op">=</span> <span class="st">"Centre pixel (counts)"</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">305</span>, <span class="fl">492</span><span class="op">)</span>, las <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">ms</span><span class="op">[</span><span class="va">join</span><span class="op">]</span>, <span class="va">centre</span><span class="op">[</span><span class="va">join</span><span class="op">]</span>, <span class="va">ms</span><span class="op">[</span><span class="va">join</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span>, <span class="va">centre</span><span class="op">[</span><span class="va">join</span> <span class="op">+</span> <span class="fl">1</span><span class="op">]</span>,</span>
+<span>           col <span class="op">=</span> <span class="st">"#173451"</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">ms</span>, <span class="va">centre</span>, pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">strict</span>, <span class="fl">16</span>, <span class="fl">17</span><span class="op">)</span>, cex <span class="op">=</span> <span class="fl">1.3</span>,</span>
+<span>         col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">strict</span>, <span class="st">"#00796b"</span>, <span class="st">"#b94c14"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="va">ms</span>, <span class="va">centre</span>, labels <span class="op">=</span> <span class="va">slot</span>, pos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">slot</span> <span class="op">==</span> <span class="fl">7</span>, <span class="fl">1</span>, <span class="fl">3</span><span class="op">)</span>, cex <span class="op">=</span> <span class="fl">0.85</span><span class="op">)</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Clear words"</span>, <span class="st">"Native only"</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">16</span>, <span class="fl">17</span><span class="op">)</span>,</span>
+<span>         col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#00796b"</span>, <span class="st">"#b94c14"</span><span class="op">)</span>, bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
+<span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
+<p><img src="cuvis-r-intro_files/figure-html/timing-plot-1.png" class="r-plt" alt="Seven points form three separate segments. Slot 4 is missing and time reverses from slot 6 to 7. Orange triangles mark two temperature warnings." width="100%"></p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span><span class="va">op</span><span class="op">)</span></span></code></pre></div>
+<p>Slots 6 and 7 change order on the clock axis. Preserve their original
+indices and investigate timing before estimating rates. Neither a
+nominal frame rate nor interpolation establishes the missing
+observation. For recorded analysis see the <a href="https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd" class="external-link">hypervideoR
+replay guide</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="prerequisites">Prerequisites<a class="anchor" aria-label="anchor" href="#prerequisites"></a>
@@ -130,7 +258,7 @@ or Windows platform from <a href="https://github.com/cubert-hyperspectral/cuvis.
 install directory</li>
 <li>Install cuvis.r from GitHub:</li>
 </ol>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"CTTIR/cuvis.r"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -147,7 +275,7 @@ runtime. Exports require a new or empty directory unless
 </h3>
 <p>Every cuvis.r session begins with <code><a href="../reference/cuvis_init.html">cuvis_init()</a></code> and ends
 with <code><a href="../reference/cuvis_shutdown.html">cuvis_shutdown()</a></code>:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
@@ -157,23 +285,110 @@ with <code><a href="../reference/cuvis_shutdown.html">cuvis_shutdown()</a></code
 </h3>
 <p>Cubert cameras store measurements in <code>.cu3s</code> session
 files. Load one with <code><a href="../reference/cuvis_session.html">cuvis_session()</a></code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"path/to/measurement.cu3s"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level3">
+<h3 id="inspect-a-physical-slot">Inspect a physical slot<a class="anchor" aria-label="anchor" href="#inspect-a-physical-slot"></a>
+</h3>
+<p>An original slot can be missing. Select it before filtering gaps, and
+keep capture time separate from the SDK frame identifier. A single-pixel
+window lets you inspect the stored spectrum without an R copy of the
+full cube.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_slot_index.html">cuvis_slot_index</a></span><span class="op">(</span><span class="va">session</span>, slots <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span><span class="va">index</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slot"</span>, <span class="st">"status"</span>, <span class="st">"capture_time_ms"</span>, <span class="st">"frame_flags"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="va">index</span><span class="op">$</span><span class="va">channels</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
+<span><span class="kw">if</span> <span class="op">(</span><span class="va">index</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">tile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_read_slot.html">cuvis_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, rows <span class="op">=</span> <span class="fl">1L</span>, cols <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
+<span>  <span class="kw">if</span> <span class="op">(</span><span class="va">tile</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">)</span> <span class="op">{</span></span>
+<span>    <span class="va">tile</span><span class="op">$</span><span class="va">wavelengths</span></span>
+<span>    <span class="va">tile</span><span class="op">$</span><span class="va">quality</span></span>
+<span>  <span class="op">}</span></span>
+<span><span class="op">}</span></span></code></pre></div>
+<p>An unavailable cube may still have other image or calibration
+channels. The SDK may decode a full image internally even for a small
+request.</p>
+</div>
+<div class="section level3">
+<h3 id="keep-original-and-effective-quality-separate">Keep original and effective quality separate<a class="anchor" aria-label="anchor" href="#keep-original-and-effective-quality-separate"></a>
+</h3>
+<p>A frame word and a local image word have different dictionaries.
+Decode <code>cube_info_layer</code> words at their original spatial
+positions. A single known local warning affects the entire spectrum.
+Keep pan flags on the pan grid. This example uses synthetic words
+only.</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">24L</span>, <span class="fl">128L</span>, <span class="cn">NA_integer_</span><span class="op">)</span>, <span class="fl">2L</span><span class="op">)</span></span>
+<span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">cuvis.r</span><span class="fu">::</span><span class="fu"><a href="../reference/cuvis_decode_flags.html">cuvis_decode_flags</a></span><span class="op">(</span><span class="va">quality</span>, <span class="st">"cube"</span><span class="op">)</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">dictionary</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bit"</span>, <span class="st">"reason"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   bit                         reason</span></span>
+<span><span class="co">#&gt; 1   1                overilluminated</span></span>
+<span><span class="co">#&gt; 2   2                      bad_pixel</span></span>
+<span><span class="co">#&gt; 3   4      overilluminated_reference</span></span>
+<span><span class="co">#&gt; 4   8 underflow_measurement_min_dark</span></span>
+<span><span class="co">#&gt; 5  16       underflow_white_min_dark</span></span>
+<span><span class="co">#&gt; 6  32        reference_calc_overflow</span></span>
+<span><span class="co">#&gt; 7  64                     incomplete</span></span>
+<span><span class="va">d</span><span class="op">$</span><span class="va">unknown_bits</span></span>
+<span><span class="co">#&gt;      [,1] [,2]</span></span>
+<span><span class="co">#&gt; [1,]    0  128</span></span>
+<span><span class="co">#&gt; [2,]    0   NA</span></span>
+<span><span class="va">strict</span> <span class="op">&lt;-</span> <span class="fu">cuvis.r</span><span class="fu">::</span><span class="fu"><a href="../reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="fl">80L</span>, <span class="va">quality</span><span class="op">)</span></span>
+<span><span class="va">native</span> <span class="op">&lt;-</span> <span class="fu">cuvis.r</span><span class="fu">::</span><span class="fu"><a href="../reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="fl">80L</span>, <span class="va">quality</span>, domain <span class="op">=</span> <span class="st">"native"</span><span class="op">)</span></span>
+<span><span class="va">native</span><span class="op">$</span><span class="va">frame_reasons</span></span>
+<span><span class="co">#&gt; [1] "dark_temp"  "white_temp"</span></span>
+<span><span class="va">strict</span><span class="op">$</span><span class="va">eligible</span></span>
+<span><span class="co">#&gt;       [,1]  [,2]</span></span>
+<span><span class="co">#&gt; [1,] FALSE FALSE</span></span>
+<span><span class="co">#&gt; [2,] FALSE FALSE</span></span>
+<span><span class="va">native</span><span class="op">$</span><span class="va">eligible</span></span>
+<span><span class="co">#&gt;       [,1] [,2]</span></span>
+<span><span class="co">#&gt; [1,]  TRUE   NA</span></span>
+<span><span class="co">#&gt; [2,] FALSE   NA</span></span></code></pre></div>
+<p>Frame word 80 reports both dark and white temperature mismatches.
+Under the native policy only a known clean pixel supports description of
+stored spectral numbers here. Word 24 carries both underflow warnings.
+Word 128 has an unknown bit. Missing evidence stays unresolved unless a
+known exclusion applies. Keep all reasons and use only entries equal to
+<code>TRUE</code>.</p>
+<p>A new reconstruction can clear both frame and pixel warnings while
+changing the values. For recordings with a stored cube, check both sets
+of flags on a verified common grid. The reader keeps the selected
+original pixel words before invoking the SDK.</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_read_slot.html">cuvis_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, cols <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
+<span>                         mode <span class="op">=</span> <span class="st">"reflectance"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span>, <span class="va">result</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">stored_quality_available</span>,</span>
+<span>          <span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">quality</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">original</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">before</span><span class="op">$</span><span class="va">measurement_flags</span>, <span class="va">result</span><span class="op">$</span><span class="va">stored_quality</span><span class="op">)</span></span>
+<span><span class="va">effective</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_quality.html">cuvis_quality</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">frame_flags</span>, <span class="va">result</span><span class="op">$</span><span class="va">quality</span><span class="op">)</span></span>
+<span><span class="va">joint</span> <span class="op">&lt;-</span> <span class="va">original</span><span class="op">$</span><span class="va">eligible</span> <span class="op">&amp;</span> <span class="va">effective</span><span class="op">$</span><span class="va">eligible</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">joint</span>, arr.ind <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>If a recorded cube exists, the original and effective grids must have
+independent alignment evidence. Set
+<code>effective_quality_layout</code> separately when needed. A source
+containing only sensor data has no original spectral quality plane. Keep
+this absence explicit.</p>
+<p>These flags alone cannot establish reference identity, calibrated
+units or physiological validity. Check the sensor geometry and
+calibration records before comparing the measurements.</p>
 </div>
 <div class="section level3">
 <h3 id="extract-a-measurement">Extract a Measurement<a class="anchor" aria-label="anchor" href="#extract-a-measurement"></a>
 </h3>
 <p>Session files contain one or more measurements. Access them by index
 (1-based):</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mesu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">mesu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, <span class="st">"all_frames"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="inspect-metadata">Inspect Metadata<a class="anchor" aria-label="anchor" href="#inspect-metadata"></a>
 </h3>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_metadata.html">cuvis_get_metadata</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span>
 <span><span class="va">md</span><span class="op">$</span><span class="va">name</span></span>
 <span><span class="va">md</span><span class="op">$</span><span class="va">integration_time</span></span>
@@ -181,13 +396,13 @@ files. Load one with <code><a href="../reference/cuvis_session.html">cuvis_sessi
 <span><span class="va">md</span><span class="op">$</span><span class="va">product_name</span></span></code></pre></div>
 </div>
 <div class="section level3">
-<h3 id="get-the-data-cube">Get the Data Cube<a class="anchor" aria-label="anchor" href="#get-the-data-cube"></a>
+<h3 id="request-a-raw-reconstruction">Request a raw reconstruction<a class="anchor" aria-label="anchor" href="#request-a-raw-reconstruction"></a>
 </h3>
 <p>The hyperspectral data cube is returned as a 3D R array
 <code>[rows, cols, bands]</code> with wavelength metadata attached:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># First, process to generate the cube</span></span>
-<span><span class="va">ctx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_processing_context.html">cuvis_processing_context</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ctx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_processing_context.html">cuvis_processing_context</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="../reference/cuvis_can_process.html">cuvis_can_process</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="va">mesu</span>, <span class="st">"raw"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cuvis_reprocess.html">cuvis_reprocess</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="va">mesu</span>, mode <span class="op">=</span> <span class="st">"raw"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_cube.html">cuvis_get_cube</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span>
@@ -195,8 +410,8 @@ files. Load one with <code><a href="../reference/cuvis_session.html">cuvis_sessi
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cube</span>, <span class="st">"wavelengths"</span><span class="op">)</span>        <span class="co"># wavelengths in nm</span></span></code></pre></div>
 <p>You can subset bands, compute means, or use standard R array
 operations:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># Mean value per band: the spectrum averaged over the whole image</span></span>
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Unfiltered diagnostic, including all flagged values</span></span>
 <span><span class="va">band_means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">cube</span>, <span class="fl">3</span>, <span class="va">mean</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Extract a single band (e.g., band 30)</span></span>
@@ -220,7 +435,7 @@ operations:</p>
 <div class="section level3">
 <h3 id="export-to-standard-formats">Export to Standard Formats<a class="anchor" aria-label="anchor" href="#export-to-standard-formats"></a>
 </h3>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ENVI format (widely supported by remote sensing tools)</span></span>
 <span><span class="fu"><a href="../reference/cuvis_export_envi.html">cuvis_export_envi</a></span><span class="op">(</span><span class="va">mesu</span>, <span class="st">"output/envi/"</span><span class="op">)</span></span>
 <span></span>
@@ -230,7 +445,7 @@ operations:</p>
 <div class="section level3">
 <h3 id="shutdown">Shutdown<a class="anchor" aria-label="anchor" href="#shutdown"></a>
 </h3>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cuvis_shutdown.html">cuvis_shutdown</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

@@ -1,6 +1,9 @@
 # Export a Measurement to a New Session File
 
-Saves the measurement as a new `.cu3s` session file.
+Saves one measurement as a new `.cu3s` session file. The SDK's full
+export option retains the processed cube when present. This increases
+file size. For videos use a distinct destination per frame. The new
+session does not preserve the source video's nominal frame rate.
 
 ## Usage
 

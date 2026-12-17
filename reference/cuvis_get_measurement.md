@@ -21,7 +21,10 @@ cuvis_get_measurement(session, index = 1L, item_type = "no_gaps")
 - item_type:
 
   Character. Type of items to enumerate: `"no_gaps"` (default),
-  `"all_frames"`, or `"references"`.
+  `"all_frames"`, or `"references"`. Some SDK versions cannot index
+  references beyond the frame count. Use
+  [`cuvis_get_reference()`](https://cttir.github.io/cuvis.r/reference/cuvis_session_info.md)
+  to retrieve a particular reference directly.
 
 ## Value
 

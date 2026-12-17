@@ -20,7 +20,11 @@ cuvis_get_metadata(measurement)
 A named list with fields: `name`, `path`, `comment`, `integration_time`
 (ms), `averages`, `distance`, `serial_number`, `product_name`,
 `assembly`, `processing_mode` (integer), `capture_time` (ms since
-epoch), `measurement_flags` (integer).
+epoch), `measurement_flags` (unsigned word, stored as a double above the
+signed integer range), `factory_calibration` (ms since epoch),
+`session_info_name`, `session_info_session_no`,
+`session_info_sequence_no`, `processing_mode_at_capture`, and
+`measurement_frame_id` (decimal string).
 
 ## Examples
 

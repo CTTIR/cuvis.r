@@ -1,5 +1,58 @@
 # Changelog
 
+## cuvis.r 0.3.0
+
+- Supply an exact processing mode or reference name. Untyped reference
+  measurements now need an explicit role in
+  [`cuvis_set_reference()`](https://cttir.github.io/cuvis.r/reference/cuvis_set_reference.md).
+  Typed references retain their recorded roles and reject conflicting
+  ones.
+
+- Slot indices now treat the SDK zero temperature sentinel as
+  unavailable. The original sensor channel remains accessible. Invalid
+  window indices fail before decoding, including for missing slots.
+
+- Reconstruct a standalone sensor capture with
+  [`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/reference/cuvis_read_snapshot.md)
+  when the source files, references and matching factory are
+  independently pinned. Retain all original warnings and effective
+  quality evidence.
+
+- Open standalone measurements with
+  [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/reference/cuvis_snapshot.md)
+  and query processing modes with
+  [`cuvis_can_process()`](https://cttir.github.io/cuvis.r/reference/cuvis_can_process.md).
+  Compare recorded references, explicit context copies and capture
+  settings with
+  [`cuvis_calibration_audit()`](https://cttir.github.io/cuvis.r/reference/cuvis_calibration_audit.md).
+
+- Decode measurement and image flags with
+  [`cuvis_decode_flags()`](https://cttir.github.io/cuvis.r/reference/cuvis_decode_flags.md).
+  Inspect named warnings and three-state support with
+  [`cuvis_quality()`](https://cttir.github.io/cuvis.r/reference/cuvis_quality.md).
+  A separate native policy permits descriptive checks on stored spectral
+  values.
+
+- Preserve high unsigned measurement bits exactly and reject pixel
+  quality words outside the unsigned 16-bit range.
+
+- Index original slots and read native channels with separate frame and
+  pixel quality fields, explicit processing and SDK provenance.
+
+- Read selected rows, columns and bands without creating a full R array.
+  Wavelength queries skip the pixel copy.
+
+- Inspect session timing, original frame identifiers, references by type
+  and auxiliary channels. Missing nominal frame rates now yield `NA`.
+
+- Walk frame slots in order and catalogue companion media separately.
+
+- Fix zero-band ENVI and TIFF exports by selecting all bands at unit
+  gain. Session exports now retain processed data and can be larger.
+
+- Document the SDK’s reflectance count scale and add export readback
+  tests.
+
 ## cuvis.r 0.2.0
 
 ### CRAN preparation

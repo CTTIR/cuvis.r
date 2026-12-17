@@ -21,10 +21,32 @@ Open `.cu3s` session files and read measurements and their metadata.
 
 - [`cuvis_session()`](https://cttir.github.io/cuvis.r/reference/cuvis_session.md)
   : Load a Cubert Session File
+- [`cuvis_snapshot()`](https://cttir.github.io/cuvis.r/reference/cuvis_snapshot.md)
+  : Open a single measurement or reference file
+- [`cuvis_read_snapshot()`](https://cttir.github.io/cuvis.r/reference/cuvis_read_snapshot.md)
+  : Reconstruct a pinned standalone sensor capture with its own factory
+- [`cuvis_dataset()`](https://cttir.github.io/cuvis.r/reference/cuvis_dataset.md)
+  : Open a recording and catalogue its companion files
 - [`cuvis_session_count()`](https://cttir.github.io/cuvis.r/reference/cuvis_session_count.md)
   : Count Session Items by SDK Enumeration Type
 - [`cuvis_session_fps()`](https://cttir.github.io/cuvis.r/reference/cuvis_session_fps.md)
   : Read the Nominal Frame Rate of a Session
+- [`cuvis_session_info()`](https://cttir.github.io/cuvis.r/reference/cuvis_session_info.md)
+  [`cuvis_get_reference()`](https://cttir.github.io/cuvis.r/reference/cuvis_session_info.md)
+  : Inspect a session and read embedded references
+- [`cuvis_walk()`](https://cttir.github.io/cuvis.r/reference/cuvis_walk.md)
+  : Process a sequence without accumulating a video in memory
+- [`cuvis_slot_index()`](https://cttir.github.io/cuvis.r/reference/cuvis_slot_index.md)
+  : Index Physical Acquisition Slots
+- [`cuvis_read_slot()`](https://cttir.github.io/cuvis.r/reference/cuvis_read_slot.md)
+  : Read a Physical Slot Without Implicit Reprocessing
+- [`cuvis_decode_flags()`](https://cttir.github.io/cuvis.r/reference/cuvis_decode_flags.md)
+  : Decode SDK quality flags without changing the source words
+- [`cuvis_quality()`](https://cttir.github.io/cuvis.r/reference/cuvis_quality.md)
+  : Evaluate native or calibrated support for one measurement
+- [`cuvis_channels()`](https://cttir.github.io/cuvis.r/reference/cuvis_channels.md)
+  [`cuvis_read_channel()`](https://cttir.github.io/cuvis.r/reference/cuvis_channels.md)
+  : Inspect and read a measurement's data channels
 - [`cuvis_get_measurement()`](https://cttir.github.io/cuvis.r/reference/cuvis_get_measurement.md)
   : Get a Measurement from a Session
 - [`cuvis_get_metadata()`](https://cttir.github.io/cuvis.r/reference/cuvis_get_metadata.md)
@@ -36,6 +58,11 @@ Set references and reprocess a measurement to a calibration level.
 
 - [`cuvis_processing_context()`](https://cttir.github.io/cuvis.r/reference/cuvis_processing_context.md)
   : Create a Processing Context for Calibration
+- [`cuvis_calibration_audit()`](https://cttir.github.io/cuvis.r/reference/cuvis_calibration_audit.md)
+  : Audit acquisition settings, recorded references and processing
+  capability
+- [`cuvis_can_process()`](https://cttir.github.io/cuvis.r/reference/cuvis_can_process.md)
+  : Ask the SDK whether it can process a measurement
 - [`cuvis_set_reference()`](https://cttir.github.io/cuvis.r/reference/cuvis_set_reference.md)
   : Set a Calibration Reference
 - [`cuvis_has_reference()`](https://cttir.github.io/cuvis.r/reference/cuvis_has_reference.md)

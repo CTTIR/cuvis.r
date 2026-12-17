@@ -6,12 +6,7 @@ the requested calibration level (e.g., reflectance).
 ## Usage
 
 ``` r
-cuvis_reprocess(
-  ctx,
-  measurement,
-  mode = c("reflectance", "spectral_radiance", "dark_subtract", "raw", "preview"),
-  allow_recalib = FALSE
-)
+cuvis_reprocess(ctx, measurement, mode = "reflectance", allow_recalib = FALSE)
 ```
 
 ## Arguments
@@ -26,7 +21,7 @@ cuvis_reprocess(
 
 - mode:
 
-  Character. Target processing mode: `"reflectance"` (default),
+  Exact target processing mode, `"reflectance"` (default),
   `"spectral_radiance"`, `"dark_subtract"`, `"raw"`, or `"preview"`.
 
 - allow_recalib:

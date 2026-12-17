@@ -20,13 +20,13 @@ A named integer vector mapping mode names to SDK enum values.
 
 ## Details
 
-- `Raw` (0): Raw sensor data, no processing
+- `Raw` (0): Reconstructed cube without reference correction
 
 - `DarkSubtract` (1): Dark current subtracted
 
-- `Reflectance` (2): Normalised reflectance (0-1)
+- `Reflectance` (2): Reflectance counts (10000 = 100%)
 
-- `SpectralRadiance` (3): Calibrated to physical radiance (W/m^2/sr/nm)
+- `SpectralRadiance` (3): Calibrated to physical radiance (W/m^2/sr/um)
 
 - `Preview` (5): Low-resolution preview only
 
