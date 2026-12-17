@@ -233,6 +233,61 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
 cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NULL,
                             bands = NULL, mode = "stored", allow_recalib = FALSE,
                             quality_layout = "sdk", effective_quality_layout = "sdk") {
+  .cuvis_decode_slot(session, slot, key, rows, cols, bands, mode, allow_recalib,
+                     quality_layout, effective_quality_layout, NULL)
+}
+
+#' Create a reader for a sequence of physical slots
+#'
+#' The returned function accepts `slot`, `key`, `rows`, `cols` and `bands`
+#' with the same defaults and result as [cuvis_read_slot()]. It keeps one
+#' session and processing mode. Explicit processing loads the embedded
+#' references once, on the first present measurement. Each call obtains a
+#' fresh measurement. Failed reads discard the processing context.
+#'
+#' Use one reader per process while the SDK is initialized. Do not serialize
+#' it or pass it to workers. This interface uses SDK quality order and never
+#' recalibrates. Use [cuvis_read_slot()] for other policies. Retain the
+#' original and effective flags when deciding whether to use the result.
+#'
+#' @param session An open [cuvis_session()].
+#' @param mode Exact processing mode as in [cuvis_read_slot()].
+#' @return A function for reading one physical slot at a time.
+#' @examples
+#' if (cuvis_available() && !is.null(cuvis_sample_data("test_mesu.cu3s"))) {
+#'   cuvis_init()
+#'   s <- cuvis_session(cuvis_sample_data("test_mesu.cu3s"))
+#'   read <- cuvis_slot_reader(s)
+#'   read(1L, rows = 1L, cols = 1L)$status
+#' }
+#' @export
+cuvis_slot_reader <- function(session, mode = "stored") {
+  .cuvis_check_class(session, "cuvis_session", "session")
+  mode <- .cuvis_exact_choice(mode, c("stored", names(.proc_mode_lookup)), "mode")
+  owner <- Sys.getpid()
+  ctx <- NULL
+  context <- function() {
+    if (is.null(ctx)) {
+      ctx <<- cuvis_processing_context(session, load_references = TRUE)
+    }
+    ctx
+  }
+  function(slot, key = "cube", rows = NULL, cols = NULL, bands = NULL) {
+    if (!identical(owner, Sys.getpid()) || !cuvis_is_initialized()) {
+      cli_abort("Use this reader only in the original active SDK process.")
+    }
+    complete <- FALSE
+    on.exit(if (!complete) ctx <<- NULL)
+    value <- .cuvis_decode_slot(session, slot, key, rows, cols, bands, mode,
+                                FALSE, "sdk", "sdk", context)
+    complete <- TRUE
+    value
+  }
+}
+
+.cuvis_decode_slot <- function(session, slot, key, rows, cols, bands, mode,
+                               allow_recalib, quality_layout,
+                               effective_quality_layout, context) {
   .cuvis_flag(allow_recalib, "allow_recalib")
   if (!is.character(mode) || length(mode) != 1L || !is.null(dim(mode)) ||
       !mode %in% c("stored", names(.proc_mode_lookup))) cli_abort("Unknown slot processing mode.")
@@ -266,7 +321,11 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   if (mode != "stored") {
     original <- .cuvis_channel_index(m)
     stored <- .cuvis_slot_plane(m, original, key, rows, cols, quality_layout)
-    ctx <- cuvis_processing_context(session, load_references = TRUE)
+    ctx <- if (is.null(context)) {
+      cuvis_processing_context(session, load_references = TRUE)
+    } else {
+      context()
+    }
     cuvis_reprocess(ctx, m, mode = mode, allow_recalib = allow_recalib)
   }
   md <- cuvis_get_metadata(m)

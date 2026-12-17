@@ -1,5 +1,8 @@
 # cuvis.r (development version)
 
+* `cuvis_slot_reader()` reuses references within one session and mode.
+  Gaps stay explicit and failed reads discard the processing context.
+
 * `cuvis_slot_index()` skips garbage collection for empty slots while
   preserving the physical timeline, including missing and repeated slots.
 

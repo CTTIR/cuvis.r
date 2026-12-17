@@ -367,3 +367,19 @@ cuvis_shutdown()
   (dark/white references, reflectance conversion)
 - See the [cuvis.python examples](https://github.com/cubert-hyperspectral/cuvis.python.examples)
   for workflow patterns that translate directly to cuvis.r
+
+## Repeat a window across a recording
+
+Use physical slot numbers when aligning camera captures with events.
+A reader holds the embedded references for one mode and session. A gap
+returns a status and no values. Review the frame flags and both quality
+planes before analysing a reconstructed signal.
+
+```{r slot-reader-example, eval=FALSE}
+reader <- cuvis_slot_reader(session, mode = "reflectance")
+index <- cuvis_slot_index(session)
+observed <- head(index$slot[index$status == "ok"], 3L)
+extract <- function(i) reader(i, rows = 1:4, cols = 2:6)
+windows <- lapply(observed, extract)
+vapply(windows, function(x) x$status, character(1))
+```
