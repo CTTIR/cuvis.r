@@ -23,8 +23,8 @@
   if (length(x) == 1L && is.finite(x) && x != 0) x else NA_real_
 }
 
-.cuvis_slot_row <- function(session, i, sha) {
-  row <- data.frame(slot = i, source_sha256 = sha, status = "missing",
+.cuvis_empty_slot <- function(sha) {
+  row <- data.frame(slot = NA_integer_, source_sha256 = sha, status = "missing",
     error_class = NA_character_, compressed_index = NA_integer_,
     sdk_frame_id = NA_character_, sensor_frame_id = NA_character_,
     source_sequence = NA_real_, capture_time_ms = NA_real_, readout_time_ms = NA_real_,
@@ -32,10 +32,13 @@
     frame_flags = NA_integer_, processing_mode = NA_integer_,
     capture_mode = NA_integer_, wavelength_sha256 = NA_character_)
   row$channels <- I(list(NULL))
-  if (is.na(i)) return(row)
+  row
+}
+
+.cuvis_slot_row <- function(session, i, row) {
   tryCatch({
     m <- cuvis_get_measurement(session, i, "all_frames")
-    if (is.null(m)) return(row)
+    if (is.null(m)) return(NULL)
     md <- cuvis_get_metadata(m)
     row$sdk_frame_id <- as.character(md$measurement_frame_id)
     row$source_sequence <- md$session_info_sequence_no
@@ -93,16 +96,19 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
     cli_abort("Source SHA-256 mismatch.", class = c("cuvis_error_checksum", "cuvis_error"))
   }
   u <- unique(slots)
-  if (!length(u)) {
-    # Build an empty schema without requesting a measurement.
-    return(.cuvis_slot_row(session, NA_integer_, sha)[0, , drop = FALSE])
-  }
+  template <- .cuvis_empty_slot(sha)
+  if (!length(u)) return(template[0, , drop = FALSE])
+  # Empty slots have no measurement handle. Collect after real or failed
+  # decodes to bound native memory without a full heap scan for each gap.
   result <- lapply(u, function(i) {
-    x <- .cuvis_slot_row(session, i, sha)
-    invisible(gc())
-    x
+    row <- .cuvis_slot_row(session, i, template)
+    if (!is.null(row)) invisible(gc())
+    row
   })
-  x <- do.call(rbind, result)
+  decoded <- !vapply(result, is.null, logical(1))
+  x <- template[rep.int(1L, length(u)), , drop = FALSE]
+  if (any(decoded)) x[decoded, ] <- do.call(rbind, result[decoded])
+  x$slot <- u
   ok <- x$status == "ok"
   if (info$slots == info$frames) {
     x$compressed_index[ok] <- x$slot[ok]

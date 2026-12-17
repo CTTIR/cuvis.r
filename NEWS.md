@@ -1,3 +1,8 @@
+# cuvis.r (development version)
+
+* `cuvis_slot_index()` skips garbage collection for empty slots while
+  preserving the physical timeline, including missing and repeated slots.
+
 # cuvis.r 0.3.0
 
 * Supply an exact processing mode or reference name. Untyped reference

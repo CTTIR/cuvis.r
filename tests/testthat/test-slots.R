@@ -58,3 +58,34 @@ test_that("the slot index respects the SDK temperature sentinel", {
   expect_identical(.cuvis_temperature(NA_real_), NA_real_)
   expect_identical(.cuvis_temperature(23), 23)
 })
+
+test_that("sparse sessions preserve physical positions and never invent measurements", {
+  path <- withr::local_tempfile()
+  writeLines("sparse", path)
+  session <- list(path = path)
+  n <- 8192L
+  present <- c(1L, 4097L, n)
+  calls <- 0L
+  local_mocked_bindings(
+    cuvis_session_info = function(session) list(slots = n, frames = length(present)),
+    cuvis_get_measurement = function(session, i, item_type) {
+      calls <<- calls + 1L
+      if (i %in% present) i
+    },
+    cuvis_get_metadata = function(i) list(measurement_frame_id = as.character(i),
+      session_info_sequence_no = i, capture_time = i * 10, integration_time = 3,
+      measurement_flags = 2^31, processing_mode = 2L, processing_mode_at_capture = 5L),
+    .cuvis_channel_index = function(m) data.frame(key = "text", type = "string"))
+  d <- cuvis_slot_index(session)
+  expect_identical(calls, n)
+  expect_identical(d$slot, seq_len(n))
+  expect_identical(which(d$status == "ok"), present)
+  expect_identical(d$compressed_index[present], seq_along(present))
+  expect_identical(d$frame_flags[present], rep(2^31, 3))
+  expect_identical(d$channels[[4097L]]$key, "text")
+  expect_true(all(vapply(d$channels[-present], is.null, logical(1))))
+  missing <- cuvis_slot_index(session, slots = c(5, 6, 5))
+  expect_identical(missing$status, rep("missing", 3))
+  expect_true(all(is.na(missing$compressed_index)))
+  expect_identical(calls, n + 2L)
+})
