@@ -13,13 +13,16 @@ test_that("a slot reader isolates contexts, preserves gaps and recovers after fa
     .cuvis_provenance = function(...) list(),
     cuvis_read_channel = function(m, ...) array(m, c(1L, 1L, 1L)),
     cuvis_processing_context = function(base, load_references) {
-      stopifnot(identical(base, s), isTRUE(load_references))
+      expect_identical(base, s)
+      expect_true(load_references)
       loads <<- loads + 1L
       loads
     },
     cuvis_reprocess = function(ctx, m, mode, allow_recalib) {
-      stopifnot(identical(mode, "reflectance"), !allow_recalib, ctx == loads)
-      if (m == 4L) stop("failure")
+      expect_identical(mode, "reflectance")
+      expect_false(allow_recalib)
+      expect_identical(ctx, loads)
+      if (m == 4L) cli::cli_abort("failure", class = "cuvis_test_error")
     }
   )
   expect_error(cuvis_slot_reader(NULL))
