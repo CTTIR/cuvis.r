@@ -2,6 +2,10 @@
 
 ## cuvis.r (development version)
 
+- [`cuvis_slot_reader()`](https://cttir.github.io/cuvis.r/reference/cuvis_slot_reader.md)
+  reuses references within one session and mode. Gaps stay explicit and
+  failed reads discard the processing context.
+
 - [`cuvis_slot_index()`](https://cttir.github.io/cuvis.r/reference/cuvis_slot_index.md)
   skips garbage collection for empty slots while preserving the physical
   timeline, including missing and repeated slots.
