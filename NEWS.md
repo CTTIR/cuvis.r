@@ -1,4 +1,4 @@
-# cuvis.r (development version)
+# cuvis.r 0.3.0
 
 * Supply an exact processing mode or reference name. Untyped reference
   measurements now need an explicit role in `cuvis_set_reference()`.

@@ -25,10 +25,16 @@ required to install or check the package:
 
 ## Test environments
 
+* Local: Ubuntu Linux (x86_64), R 4.6.2, 17 December 2026 (UTC):
+  full `R CMD check --as-cran` on the built 0.3.0 source tarball with
+  `CUVIS_STUB=1`, including compiled-code checks, examples, tests,
+  rebuilt vignettes and PDF/HTML manuals; 0 errors, 0 warnings and the
+  new-submission note below. A session-local compiler configuration omits
+  Ubuntu's non-portable `-mno-omit-leaf-frame-pointer` default flag.
 * Local: macOS (aarch64-apple-darwin), R 4.6.1, 14 November 2026:
   full `R CMD check --as-cran` on the built source tarball, including
   PDF manual compilation with TinyTeX (TeX Live 2026) and HTML manual
-  validation. This supersedes the earlier local check environment.
+  validation. This is historical platform evidence for the earlier source.
 * GitHub Actions (r-lib/actions v2, `--as-cran`):
   * macOS-latest (release)
   * windows-latest (release)

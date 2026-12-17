@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 type: software
 title: 'cuvis.r: R bindings for the Cubert CUVIS hyperspectral SDK'
-version: 0.2.0
+version: 0.3.0
 doi: 10.5281/zenodo.21889930
 authors:
 - family-names: Heller

@@ -336,7 +336,7 @@ cube <- hs_read_cubert("measurement.cu3s")
 python3 tools/test-configure.py
 python3 tools/test-native.py /path/to/vendor/cuvis.h
 CUVIS_STUB=1 R CMD build .
-CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.2.0.tar.gz
+CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.3.0.tar.gz
 ```
 
 The native fixture checks memory layout, malformed buffers, lifecycle and export
