@@ -1,5 +1,11 @@
 # Changelog
 
+## cuvis.r (development version)
+
+- [`cuvis_slot_index()`](https://cttir.github.io/cuvis.r/reference/cuvis_slot_index.md)
+  skips garbage collection for empty slots while preserving the physical
+  timeline, including missing and repeated slots.
+
 ## cuvis.r 0.3.0
 
 - Supply an exact processing mode or reference name. Untyped reference

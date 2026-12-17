@@ -53,6 +53,11 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="cuvisr-development-version">cuvis.r (development version)<a class="anchor" aria-label="anchor" href="#cuvisr-development-version"></a></h2>
+<ul><li>
+<code><a href="../reference/cuvis_slot_index.html">cuvis_slot_index()</a></code> skips garbage collection for empty slots while preserving the physical timeline, including missing and repeated slots.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.3.0" id="cuvisr-030">cuvis.r 0.3.0<a class="anchor" aria-label="anchor" href="#cuvisr-030"></a></h2>
 <ul><li><p>Supply an exact processing mode or reference name. Untyped reference measurements now need an explicit role in <code><a href="../reference/cuvis_set_reference.html">cuvis_set_reference()</a></code>. Typed references retain their recorded roles and reject conflicting ones.</p></li>
 <li><p>Slot indices now treat the SDK zero temperature sentinel as unavailable. The original sensor channel remains accessible. Invalid window indices fail before decoding, including for missing slots.</p></li>
