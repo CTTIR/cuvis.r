@@ -19,8 +19,12 @@
   cbind(ch, as.data.frame(shapes))
 }
 
-.cuvis_slot_row <- function(session, i, sha) {
-  row <- data.frame(slot = i, source_sha256 = sha, status = "missing",
+.cuvis_temperature <- function(x) {
+  if (length(x) == 1L && is.finite(x) && x != 0) x else NA_real_
+}
+
+.cuvis_empty_slot <- function(sha) {
+  row <- data.frame(slot = NA_integer_, source_sha256 = sha, status = "missing",
     error_class = NA_character_, compressed_index = NA_integer_,
     sdk_frame_id = NA_character_, sensor_frame_id = NA_character_,
     source_sequence = NA_real_, capture_time_ms = NA_real_, readout_time_ms = NA_real_,
@@ -28,10 +32,13 @@
     frame_flags = NA_integer_, processing_mode = NA_integer_,
     capture_mode = NA_integer_, wavelength_sha256 = NA_character_)
   row$channels <- I(list(NULL))
-  if (is.na(i)) return(row)
+  row
+}
+
+.cuvis_slot_row <- function(session, i, row) {
   tryCatch({
     m <- cuvis_get_measurement(session, i, "all_frames")
-    if (is.null(m)) return(row)
+    if (is.null(m)) return(NULL)
     md <- cuvis_get_metadata(m)
     row$sdk_frame_id <- as.character(md$measurement_frame_id)
     row$source_sequence <- md$session_info_sequence_no
@@ -47,7 +54,7 @@
       row$sensor_frame_id <- as.character(sensor$raw_frame_id)
       row$readout_time_ms <- sensor$readout_time
       row$gain <- sensor$gain
-      row$temperature <- sensor$temperature
+      row$temperature <- .cuvis_temperature(sensor$temperature)
     }
     if (any(ch$key == "cube" & !is.na(ch$bands))) {
       wl <- cuvis_get_wavelengths(m)
@@ -76,6 +83,8 @@
 #'   frame and sensor identifiers, millisecond timestamps, flags, modes,
 #'   acquisition fields and a channels list column. A compressed index is
 #'   provided only when the mapping to no-gaps indices is established.
+#'   Sensor temperature zero is the SDK sentinel for unavailable and returns
+#'   `NA`. Read the sensor channel directly to inspect the original value.
 #' @export
 cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
   info <- cuvis_session_info(session)
@@ -87,16 +96,19 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
     cli_abort("Source SHA-256 mismatch.", class = c("cuvis_error_checksum", "cuvis_error"))
   }
   u <- unique(slots)
-  if (!length(u)) {
-    # Build an empty schema without requesting a measurement.
-    return(.cuvis_slot_row(session, NA_integer_, sha)[0, , drop = FALSE])
-  }
+  template <- .cuvis_empty_slot(sha)
+  if (!length(u)) return(template[0, , drop = FALSE])
+  # Empty slots have no measurement handle. Collect after real or failed
+  # decodes to bound native memory without a full heap scan for each gap.
   result <- lapply(u, function(i) {
-    x <- .cuvis_slot_row(session, i, sha)
-    invisible(gc())
-    x
+    row <- .cuvis_slot_row(session, i, template)
+    if (!is.null(row)) invisible(gc())
+    row
   })
-  x <- do.call(rbind, result)
+  decoded <- !vapply(result, is.null, logical(1))
+  x <- template[rep.int(1L, length(u)), , drop = FALSE]
+  if (any(decoded)) x[decoded, ] <- do.call(rbind, result[decoded])
+  x$slot <- u
   ok <- x$status == "ok"
   if (info$slots == info$frames) {
     x$compressed_index[ok] <- x$slot[ok]
@@ -221,11 +233,66 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
 cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NULL,
                             bands = NULL, mode = "stored", allow_recalib = FALSE,
                             quality_layout = "sdk", effective_quality_layout = "sdk") {
+  .cuvis_decode_slot(session, slot, key, rows, cols, bands, mode, allow_recalib,
+                     quality_layout, effective_quality_layout, NULL)
+}
+
+#' Create a reader for a sequence of physical slots
+#'
+#' The returned function accepts `slot`, `key`, `rows`, `cols` and `bands`
+#' with the same defaults and result as [cuvis_read_slot()]. It keeps one
+#' session and processing mode. Explicit processing loads the embedded
+#' references once, on the first present measurement. Each call obtains a
+#' fresh measurement. Failed reads discard the processing context.
+#'
+#' Use one reader per process while the SDK is initialized. Do not serialize
+#' it or pass it to workers. This interface uses SDK quality order and never
+#' recalibrates. Use [cuvis_read_slot()] for other policies. Retain the
+#' original and effective flags when deciding whether to use the result.
+#'
+#' @param session An open [cuvis_session()].
+#' @param mode Exact processing mode as in [cuvis_read_slot()].
+#' @return A function for reading one physical slot at a time.
+#' @examples
+#' if (cuvis_available() && !is.null(cuvis_sample_data("test_mesu.cu3s"))) {
+#'   cuvis_init()
+#'   s <- cuvis_session(cuvis_sample_data("test_mesu.cu3s"))
+#'   read <- cuvis_slot_reader(s)
+#'   read(1L, rows = 1L, cols = 1L)$status
+#' }
+#' @export
+cuvis_slot_reader <- function(session, mode = "stored") {
+  .cuvis_check_class(session, "cuvis_session", "session")
+  mode <- .cuvis_exact_choice(mode, c("stored", names(.proc_mode_lookup)), "mode")
+  owner <- Sys.getpid()
+  ctx <- NULL
+  context <- function() {
+    if (is.null(ctx)) {
+      ctx <<- cuvis_processing_context(session, load_references = TRUE)
+    }
+    ctx
+  }
+  function(slot, key = "cube", rows = NULL, cols = NULL, bands = NULL) {
+    if (!identical(owner, Sys.getpid()) || !cuvis_is_initialized()) {
+      cli_abort("Use this reader only in the original active SDK process.")
+    }
+    complete <- FALSE
+    on.exit(if (!complete) ctx <<- NULL)
+    value <- .cuvis_decode_slot(session, slot, key, rows, cols, bands, mode,
+                                FALSE, "sdk", "sdk", context)
+    complete <- TRUE
+    value
+  }
+}
+
+.cuvis_decode_slot <- function(session, slot, key, rows, cols, bands, mode,
+                               allow_recalib, quality_layout,
+                               effective_quality_layout, context) {
   .cuvis_flag(allow_recalib, "allow_recalib")
-  if (!is.character(mode) || length(mode) != 1L ||
+  if (!is.character(mode) || length(mode) != 1L || !is.null(dim(mode)) ||
       !mode %in% c("stored", names(.proc_mode_lookup))) cli_abort("Unknown slot processing mode.")
   if (mode == "stored" && allow_recalib) cli_abort("Stored reads cannot recalibrate.")
-  if (!is.character(key) || length(key) != 1L || is.na(key) || !nzchar(key)) {
+  if (!is.character(key) || length(key) != 1L || !is.null(dim(key)) || is.na(key) || !nzchar(key)) {
     cli_abort("Supply one channel key.")
   }
   layout_ok <- function(x) {
@@ -239,6 +306,10 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
     cli_abort("Invalid quality layout for this channel or processing mode.",
               class = "cuvis_error_quality")
   }
+  # Validate the request before touching a measurement, even at a gap.
+  .cuvis_indices(rows, "rows")
+  .cuvis_indices(cols, "cols")
+  .cuvis_indices(bands, "bands")
   m <- cuvis_get_measurement(session, slot, "all_frames")
   ans <- list(status = "missing", slot = as.integer(slot), key = key, values = NULL,
               wavelengths = NULL, quality = NULL, frame_flags = NA_integer_,
@@ -250,7 +321,11 @@ cuvis_read_slot <- function(session, slot, key = "cube", rows = NULL, cols = NUL
   if (mode != "stored") {
     original <- .cuvis_channel_index(m)
     stored <- .cuvis_slot_plane(m, original, key, rows, cols, quality_layout)
-    ctx <- cuvis_processing_context(session, load_references = TRUE)
+    ctx <- if (is.null(context)) {
+      cuvis_processing_context(session, load_references = TRUE)
+    } else {
+      context()
+    }
     cuvis_reprocess(ctx, m, mode = mode, allow_recalib = allow_recalib)
   }
   md <- cuvis_get_metadata(m)

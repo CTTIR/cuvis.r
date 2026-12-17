@@ -4,19 +4,14 @@
 \alias{cuvis_reprocess}
 \title{Reprocess a Measurement to a New Calibration Level}
 \usage{
-cuvis_reprocess(
-  ctx,
-  measurement,
-  mode = c("reflectance", "spectral_radiance", "dark_subtract", "raw", "preview"),
-  allow_recalib = FALSE
-)
+cuvis_reprocess(ctx, measurement, mode = "reflectance", allow_recalib = FALSE)
 }
 \arguments{
 \item{ctx}{A cuvis_processing_context with references set.}
 
 \item{measurement}{A cuvis_measurement to reprocess.}
 
-\item{mode}{Character. Target processing mode: \code{"reflectance"} (default),
+\item{mode}{Exact target processing mode, \code{"reflectance"} (default),
 \code{"spectral_radiance"}, \code{"dark_subtract"}, \code{"raw"}, or \code{"preview"}.}
 
 \item{allow_recalib}{Logical. Allow recalibration if needed. Default \code{FALSE}.}

@@ -51,8 +51,8 @@ SDK shutdown.
 
 | Guide | What you will learn |
 |:--|:--|
-| [Read a recording](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd) | Inspect stored channels, physical slots and acquisition metadata. |
-| [Calibrate a measurement](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-calibration.Rmd) | Select reference measurements and compare raw counts with fractional reflectance. |
+| [Read a recording](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-intro.Rmd) | Map supported pixels, preserve gaps and check time order in a recording. |
+| [Calibrate a measurement](https://github.com/CTTIR/cuvis.r/blob/main/vignettes/cuvis-r-calibration.Rmd) | Measure reference sensitivity and compare original and effective quality. |
 | [Recorded replay](https://github.com/CTTIR/hypervideoR/blob/main/vignettes/recorded-replay.Rmd) | Follow original slots and their timing through a bounded sequence read. |
 
 ## Prerequisites
@@ -255,25 +255,31 @@ reconstruction. Check the original and resulting masks, sensor settings,
 calibration identity and the independent acquisition record. Keep unknown
 evidence unresolved. The audit never selects substitute references.
 
-## Full Calibration Workflow
+## Reconstruct with the session's references
+
+Run this example in a fresh process after reviewing calibration evidence.
+The session context loads the original references. An explicit assignment
+with `cuvis_set_reference()` requires the full role name for an untyped
+measurement. A typed reference keeps its recorded role. Use exact mode
+names and retain acquisition evidence before changing any measurement.
 
 ```r
+library(cuvis.r)
 cuvis_init()
-
 session <- cuvis_session("measurement.cu3s")
-mesu <- cuvis_get_measurement(session, 1)
-
-# Load separate dark/white reference files
-dark_session <- cuvis_session("dark.cu3s")
-white_session <- cuvis_session("white.cu3s")
-
-ctx <- cuvis_processing_context(session)
-cuvis_set_reference(ctx, cuvis_get_measurement(dark_session, 1), "dark")
-cuvis_set_reference(ctx, cuvis_get_measurement(white_session, 1), "white")
-
-cuvis_reprocess(ctx, mesu, mode = "reflectance")
-ref_cube <- cuvis_get_cube(mesu)
-
+mesu <- cuvis_get_measurement(session, 1L, "all_frames")
+stopifnot(!is.null(mesu))
+ctx <- cuvis_processing_context(session, load_references = TRUE)
+stopifnot(cuvis_has_reference(ctx, "dark"),
+          cuvis_has_reference(ctx, "white"),
+          cuvis_can_process(ctx, mesu, "reflectance"))
+result <- cuvis_read_slot(session, 1L, rows = 1:4, cols = 1:4,
+                         mode = "reflectance")
+stopifnot(result$status == "ok", result$after$processing_mode == 2L)
+result$before$measurement_flags
+result$frame_flags
+result$provenance$stored_quality_status
+cuvis_quality(result$frame_flags, result$quality)$frame_reasons
 cuvis_shutdown()
 ```
 
@@ -289,6 +295,15 @@ cuvis_shutdown()
 | `cuvis_session(path)` | Load a `.cu3s` session file |
 | `cuvis_session_count(session, item_type)` | Count measurements, frames or references |
 | `cuvis_session_fps(session)` | Nominal frame rate of a session |
+| `cuvis_slot_index(session)` | Retain original slot identity, gaps, times and channel shapes |
+| `cuvis_read_slot(session, slot)` | Read a window and keep stored and effective quality separate |
+| `cuvis_get_reference(session, type)` | Retrieve the recorded role directly |
+| `cuvis_calibration_audit(session)` | Compare recorded and context references without changing them |
+| `cuvis_can_process(ctx, mesu, mode)` | Ask the SDK about processing capability |
+| `cuvis_snapshot(path)` | Open one standalone measurement or reference |
+| `cuvis_read_snapshot(...)` | Request a reconstruction with independently pinned material |
+| `cuvis_decode_flags(flags, scope)` | Decode frame, spectral or pan warning words |
+| `cuvis_quality(frame_flags, quality)` | Evaluate support and retain unresolved evidence |
 | `cuvis_get_measurement(session, i)` | Extract measurement by index |
 | `cuvis_get_metadata(mesu)` | Get measurement metadata |
 | `cuvis_processing_context(session)` | Create calibration context |
@@ -321,7 +336,7 @@ cube <- hs_read_cubert("measurement.cu3s")
 python3 tools/test-configure.py
 python3 tools/test-native.py /path/to/vendor/cuvis.h
 CUVIS_STUB=1 R CMD build .
-CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.2.0.tar.gz
+CUVIS_STUB=1 R CMD check --as-cran cuvis.r_0.3.0.tar.gz
 ```
 
 The native fixture checks memory layout, malformed buffers, lifecycle and export

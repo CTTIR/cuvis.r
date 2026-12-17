@@ -1,5 +1,20 @@
 # cuvis.r (development version)
 
+* `cuvis_slot_reader()` reuses references within one session and mode.
+  Gaps stay explicit and failed reads discard the processing context.
+
+* `cuvis_slot_index()` skips garbage collection for empty slots while
+  preserving the physical timeline, including missing and repeated slots.
+
+# cuvis.r 0.3.0
+
+* Supply an exact processing mode or reference name. Untyped reference
+  measurements now need an explicit role in `cuvis_set_reference()`.
+  Typed references retain their recorded roles and reject conflicting ones.
+* Slot indices now treat the SDK zero temperature sentinel as unavailable.
+  The original sensor channel remains accessible. Invalid window indices
+  fail before decoding, including for missing slots.
+
 * Reconstruct a standalone sensor capture with `cuvis_read_snapshot()`
   when the source files, references and matching factory are independently
   pinned. Retain all original warnings and effective quality evidence.

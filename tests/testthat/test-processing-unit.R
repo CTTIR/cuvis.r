@@ -191,3 +191,22 @@ test_that("print asks the SDK which references a context holds", {
   expect_match(out, "No references set", fixed = TRUE)
   expect_no_match(out, "explicit")
 })
+
+test_that("reference assignment respects typed roles before any SDK mutation", {
+  fixture <- processing_fixture()
+  m <- fake_mesu()
+  ctx <- fake_ctx()
+  expect_error(fixture$cuvis_set_reference(ctx, m), class = "cuvis_error_bad_argument")
+  m$reference_type <- "white"
+  expect_error(fixture$cuvis_set_reference(ctx, m, "dark"), class = "cuvis_error_reference")
+  for (x in list("white_d", "d", matrix("dark"), NA_character_, c("white", "dark"))) {
+    expect_error(fixture$cuvis_set_reference(ctx, m, x), class = "cuvis_error_bad_argument")
+    expect_error(fixture$cuvis_has_reference(ctx, x), class = "cuvis_error_bad_argument")
+  }
+  for (x in list("ra", "ref", matrix("raw"), NULL, NA_character_)) {
+    expect_error(fixture$cuvis_reprocess(ctx, m, x), class = "cuvis_error_bad_argument")
+  }
+  expect_length(fixture$requests(), 0)
+  fixture$cuvis_set_reference(ctx, m)
+  expect_identical(fixture$requests()[[1L]]$args, list("ch", "mh", 1L))
+})
