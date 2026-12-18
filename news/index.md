@@ -2,6 +2,10 @@
 
 ## cuvis.r (development version)
 
+- [`cuvis_require_sdk()`](https://cttir.github.io/cuvis.r/reference/cuvis_require_sdk.md)
+  checks the loaded build and optional library SHA-256 before
+  processing. Deleted Linux mappings prevent confirmation.
+
 - [`cuvis_slot_reader()`](https://cttir.github.io/cuvis.r/reference/cuvis_slot_reader.md)
   reuses references within one session and mode. Gaps stay explicit and
   failed reads discard the processing context.

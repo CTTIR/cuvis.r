@@ -319,6 +319,7 @@ cuvis_shutdown()
 | [`cuvis_init()`](https://cttir.github.io/cuvis.r/reference/cuvis_init.md) | Initialise the CUVIS SDK (once per R process) |
 | [`cuvis_is_initialized()`](https://cttir.github.io/cuvis.r/reference/cuvis_is_initialized.md) | Check if the SDK is initialised |
 | [`cuvis_version()`](https://cttir.github.io/cuvis.r/reference/cuvis_version.md) | SDK version |
+| [`cuvis_require_sdk()`](https://cttir.github.io/cuvis.r/reference/cuvis_require_sdk.md) | Require an approved build and optional library digest before opening a recording |
 | [`cuvis_shutdown()`](https://cttir.github.io/cuvis.r/reference/cuvis_shutdown.md) | Release SDK resources |
 | `cuvis_session(path)` | Load a `.cu3s` session file |
 | `cuvis_session_count(session, item_type)` | Count measurements, frames or references |

@@ -281,11 +281,27 @@ with <code><a href="../reference/cuvis_shutdown.html">cuvis_shutdown()</a></code
 <span><span class="fu"><a href="../reference/cuvis_init.html">cuvis_init</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level3">
+<h3 id="verify-the-reconstruction-environment">Verify the reconstruction environment<a class="anchor" aria-label="anchor" href="#verify-the-reconstruction-environment"></a>
+</h3>
+<p>An installation path alone cannot tell you which build R loaded. For
+a repeat measurement, compare the running SDK with the exact build
+recorded in a separate protocol. Include the approved library SHA-256 on
+Linux for an independent binary check. Keep settings, factory
+definitions and original reference files with the protocol.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">protocol</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/readRDS.html" class="external-link">readRDS</a></span><span class="op">(</span><span class="st">"approved-sdk.rds"</span><span class="op">)</span></span>
+<span><span class="va">runtime</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_require_sdk.html">cuvis_require_sdk</a></span><span class="op">(</span><span class="va">protocol</span><span class="op">$</span><span class="va">version</span>, <span class="va">protocol</span><span class="op">$</span><span class="va">sha256</span><span class="op">)</span></span></code></pre></div>
+<p>When a version changes, reconstruct identical pinned inputs
+separately. Compare the original and processed flag words as well as
+native values. A pixel with zero flags on both builds can still have
+different values.</p>
+</div>
+<div class="section level3">
 <h3 id="load-a-session-file">Load a Session File<a class="anchor" aria-label="anchor" href="#load-a-session-file"></a>
 </h3>
 <p>Cubert cameras store measurements in <code>.cu3s</code> session
 files. Load one with <code><a href="../reference/cuvis_session.html">cuvis_session()</a></code>:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">session</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_session.html">cuvis_session</a></span><span class="op">(</span><span class="st">"path/to/measurement.cu3s"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -296,7 +312,7 @@ files. Load one with <code><a href="../reference/cuvis_session.html">cuvis_sessi
 keep capture time separate from the SDK frame identifier. A single-pixel
 window lets you inspect the stored spectrum without an R copy of the
 full cube.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_slot_index.html">cuvis_slot_index</a></span><span class="op">(</span><span class="va">session</span>, slots <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">index</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slot"</span>, <span class="st">"status"</span>, <span class="st">"capture_time_ms"</span>, <span class="st">"frame_flags"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">index</span><span class="op">$</span><span class="va">channels</span><span class="op">[[</span><span class="fl">1</span><span class="op">]</span><span class="op">]</span></span>
@@ -319,7 +335,7 @@ Decode <code>cube_info_layer</code> words at their original spatial
 positions. A single known local warning affects the entire spectrum.
 Keep pan flags on the pan grid. This example uses synthetic words
 only.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">quality</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0L</span>, <span class="fl">24L</span>, <span class="fl">128L</span>, <span class="cn">NA_integer_</span><span class="op">)</span>, <span class="fl">2L</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu">cuvis.r</span><span class="fu">::</span><span class="fu"><a href="../reference/cuvis_decode_flags.html">cuvis_decode_flags</a></span><span class="op">(</span><span class="va">quality</span>, <span class="st">"cube"</span><span class="op">)</span></span>
 <span><span class="va">d</span><span class="op">$</span><span class="va">dictionary</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bit"</span>, <span class="st">"reason"</span><span class="op">)</span><span class="op">]</span></span>
@@ -357,7 +373,7 @@ known exclusion applies. Keep all reasons and use only entries equal to
 changing the values. For recordings with a stored cube, check both sets
 of flags on a verified common grid. The reader keeps the selected
 original pixel words before invoking the SDK.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_read_slot.html">cuvis_read_slot</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, rows <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, cols <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span>,</span>
 <span>                         mode <span class="op">=</span> <span class="st">"reflectance"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="va">result</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span>, <span class="va">result</span><span class="op">$</span><span class="va">provenance</span><span class="op">$</span><span class="va">stored_quality_available</span>,</span>
@@ -380,7 +396,7 @@ calibration records before comparing the measurements.</p>
 </h3>
 <p>Session files contain one or more measurements. Access them by index
 (1-based):</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mesu</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_measurement.html">cuvis_get_measurement</a></span><span class="op">(</span><span class="va">session</span>, <span class="fl">1L</span>, <span class="st">"all_frames"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NULL.html" class="external-link">is.null</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span></code></pre></div>
@@ -388,7 +404,7 @@ calibration records before comparing the measurements.</p>
 <div class="section level3">
 <h3 id="inspect-metadata">Inspect Metadata<a class="anchor" aria-label="anchor" href="#inspect-metadata"></a>
 </h3>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">md</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_metadata.html">cuvis_get_metadata</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span>
 <span><span class="va">md</span><span class="op">$</span><span class="va">name</span></span>
 <span><span class="va">md</span><span class="op">$</span><span class="va">integration_time</span></span>
@@ -400,7 +416,7 @@ calibration records before comparing the measurements.</p>
 </h3>
 <p>The hyperspectral data cube is returned as a 3D R array
 <code>[rows, cols, bands]</code> with wavelength metadata attached:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ctx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_processing_context.html">cuvis_processing_context</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/stopifnot.html" class="external-link">stopifnot</a></span><span class="op">(</span><span class="fu"><a href="../reference/cuvis_can_process.html">cuvis_can_process</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="va">mesu</span>, <span class="st">"raw"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cuvis_reprocess.html">cuvis_reprocess</a></span><span class="op">(</span><span class="va">ctx</span>, <span class="va">mesu</span>, mode <span class="op">=</span> <span class="st">"raw"</span><span class="op">)</span></span>
@@ -410,7 +426,7 @@ calibration records before comparing the measurements.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cube</span>, <span class="st">"wavelengths"</span><span class="op">)</span>        <span class="co"># wavelengths in nm</span></span></code></pre></div>
 <p>You can subset bands, compute means, or use standard R array
 operations:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Unfiltered diagnostic, including all flagged values</span></span>
 <span><span class="va">band_means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">cube</span>, <span class="fl">3</span>, <span class="va">mean</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span></span>
@@ -435,7 +451,7 @@ operations:</p>
 <div class="section level3">
 <h3 id="export-to-standard-formats">Export to Standard Formats<a class="anchor" aria-label="anchor" href="#export-to-standard-formats"></a>
 </h3>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># ENVI format (widely supported by remote sensing tools)</span></span>
 <span><span class="fu"><a href="../reference/cuvis_export_envi.html">cuvis_export_envi</a></span><span class="op">(</span><span class="va">mesu</span>, <span class="st">"output/envi/"</span><span class="op">)</span></span>
 <span></span>
@@ -445,7 +461,7 @@ operations:</p>
 <div class="section level3">
 <h3 id="shutdown">Shutdown<a class="anchor" aria-label="anchor" href="#shutdown"></a>
 </h3>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cuvis_shutdown.html">cuvis_shutdown</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>
@@ -468,7 +484,7 @@ cuvis.r</li>
 A reader holds the embedded references for one mode and session. A gap
 returns a status and no values. Review the frame flags and both quality
 planes before analysing a reconstructed signal.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">reader</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_slot_reader.html">cuvis_slot_reader</a></span><span class="op">(</span><span class="va">session</span>, mode <span class="op">=</span> <span class="st">"reflectance"</span><span class="op">)</span></span>
 <span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_slot_index.html">cuvis_slot_index</a></span><span class="op">(</span><span class="va">session</span><span class="op">)</span></span>
 <span><span class="va">observed</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">index</span><span class="op">$</span><span class="va">slot</span><span class="op">[</span><span class="va">index</span><span class="op">$</span><span class="va">status</span> <span class="op">==</span> <span class="st">"ok"</span><span class="op">]</span>, <span class="fl">3L</span><span class="op">)</span></span>

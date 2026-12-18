@@ -12,6 +12,8 @@ Check for the SDK, initialize it once per R process and shut it down.
   : Is the CUVIS SDK Currently Initialised?
 - [`cuvis_version()`](https://cttir.github.io/cuvis.r/reference/cuvis_version.md)
   : Get CUVIS SDK Version
+- [`cuvis_require_sdk()`](https://cttir.github.io/cuvis.r/reference/cuvis_require_sdk.md)
+  : Require the SDK build specified by a processing protocol
 - [`cuvis_shutdown()`](https://cttir.github.io/cuvis.r/reference/cuvis_shutdown.md)
   : Shut Down the CUVIS SDK
 

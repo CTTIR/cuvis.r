@@ -54,7 +54,8 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="cuvisr-development-version">cuvis.r (development version)<a class="anchor" aria-label="anchor" href="#cuvisr-development-version"></a></h2>
-<ul><li><p><code><a href="../reference/cuvis_slot_reader.html">cuvis_slot_reader()</a></code> reuses references within one session and mode. Gaps stay explicit and failed reads discard the processing context.</p></li>
+<ul><li><p><code><a href="../reference/cuvis_require_sdk.html">cuvis_require_sdk()</a></code> checks the loaded build and optional library SHA-256 before processing. Deleted Linux mappings prevent confirmation.</p></li>
+<li><p><code><a href="../reference/cuvis_slot_reader.html">cuvis_slot_reader()</a></code> reuses references within one session and mode. Gaps stay explicit and failed reads discard the processing context.</p></li>
 <li><p><code><a href="../reference/cuvis_slot_index.html">cuvis_slot_index()</a></code> skips garbage collection for empty slots while preserving the physical timeline, including missing and repeated slots.</p></li>
 </ul></div>
     <div class="section level2">
