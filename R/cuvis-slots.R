@@ -126,7 +126,7 @@ cuvis_slot_index <- function(session, source_sha256 = NULL, slots = NULL) {
   tryCatch({
     if (!file.exists("/proc/self/maps")) return(NA_character_)
     lines <- readLines("/proc/self/maps", warn = FALSE)
-    paths <- unique(sub("^[^/]*", "", grep("/libcuvis[.]so([.][0-9]+)*$", lines, value = TRUE)))
+    paths <- .cuvis_binary_path(lines)
     if (length(paths) != 1L) return(NA_character_)
     .cuvis_file_sha(paths)
   }, error = function(e) NA_character_)

@@ -203,6 +203,23 @@ library(cuvis.r)
 cuvis_init()
 ```
 
+### Verify the reconstruction environment
+
+An installation path alone cannot tell you which build R loaded.
+For a repeat measurement, compare the running SDK with the exact build
+recorded in a separate protocol. Include the approved library SHA-256 on
+Linux for an independent binary check. Keep settings, factory definitions
+and original reference files with the protocol.
+
+```{r sdk-identity, eval=FALSE}
+protocol <- readRDS("approved-sdk.rds")
+runtime <- cuvis_require_sdk(protocol$version, protocol$sha256)
+```
+
+When a version changes, reconstruct identical pinned inputs separately.
+Compare the original and processed flag words as well as native values.
+A pixel with zero flags on both builds can still have different values.
+
 ### Load a Session File
 
 Cubert cameras store measurements in `.cu3s` session files. Load one
