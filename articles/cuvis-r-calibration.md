@@ -15,7 +15,7 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [cuvis.r](https://github.com/CTTIR/cuvis.r) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-Start by distinguishing the original acquisition from a reconstructed
+First, distinguish the original acquisition from the reconstructed
 image. Two synthetic examples run with any installation, including the
 stub. The linked workflow at the end uses your own recording. For a
 first inspection of channels, frame gaps and spatial order see the
@@ -172,8 +172,8 @@ a$capabilities
 
 The recorded reference and the copy in the processing context may
 differ. Check identity, quality, exposure, temperature, response and the
-target protocol. A positive capability response only tells you the SDK
-can attempt the operation. Missing values require investigation.
+target protocol. A positive capability response indicates only that the
+SDK can attempt the operation. Missing values require investigation.
 
 ### Select the reference context deliberately
 

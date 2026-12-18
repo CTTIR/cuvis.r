@@ -114,8 +114,8 @@
 <!-- badges: start -->
 <p><a href="https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a> <a href="https://cttir.github.io/cuvis.r/"><img src="https://github.com/CTTIR/cuvis.r/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="https://app.codecov.io/gh/CTTIR/cuvis.r?branch=main" class="external-link"><img src="https://codecov.io/gh/CTTIR/cuvis.r/branch/main/graph/badge.svg" alt="Codecov test coverage"></a> <a href="https://opensource.org/licenses/Apache-2.0" class="external-link"><img src="https://img.shields.io/badge/License-Apache_2.0-blue.svg" alt="License: Apache 2.0"></a> <a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a> <!-- badges: end --></p>
 <p><strong>CTTIR · Hyperspectral imaging</strong> · <a href="https://github.com/CTTIR/cuvis.r" class="external-link">cuvis.r</a> · <a href="https://github.com/CTTIR/hyperloom" class="external-link">Suite</a></p>
-<p>Start with the stored measurement. Check its slot, available channels
-and quality before deciding whether another reconstruction is
+<p>Assess the slot, available channels and quality of the stored
+measurement before deciding whether another reconstruction is
 appropriate.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">cuvis.r</span><span class="fu">::</span><span class="fu"><a href="../reference/cuvis_available.html">cuvis_available</a></span><span class="op">(</span><span class="op">)</span></span>
@@ -190,11 +190,11 @@ determine the full-grid reindexing.</p>
 <div class="section level2">
 <h2 id="example-2--can-two-time-points-be-connected">Example 2. Can two time points be connected?<a class="anchor" aria-label="anchor" href="#example-2--can-two-time-points-be-connected"></a>
 </h2>
-<p>Here a synthetic recording contains a dropped slot and one clock
-reversal. The two temperature warnings permit descriptive native reads
-where local words are clean. The stricter policy excludes those same
-frames. Retain the physical positions and elapsed milliseconds so a
-reader can see both gaps.</p>
+<p>The synthetic recording in this example contains a dropped slot and
+one clock reversal. The two temperature warnings permit descriptive
+native reads where local words are clean. The stricter policy excludes
+those same frames. Retain the physical positions and elapsed
+milliseconds so a reader can see both gaps.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">frames</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
 <span>  slot <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">8</span>,</span>
@@ -283,8 +283,8 @@ with <code><a href="../reference/cuvis_shutdown.html">cuvis_shutdown()</a></code
 <div class="section level3">
 <h3 id="verify-the-reconstruction-environment">Verify the reconstruction environment<a class="anchor" aria-label="anchor" href="#verify-the-reconstruction-environment"></a>
 </h3>
-<p>An installation path alone cannot tell you which build R loaded. For
-a repeat measurement, compare the running SDK with the exact build
+<p>The installation path alone does not identify the build loaded by R.
+For a repeat measurement, compare the running SDK with the exact build
 recorded in a separate protocol. Include the approved library SHA-256 on
 Linux for an independent binary check. Keep settings, factory
 definitions and original reference files with the protocol.</p>
@@ -309,9 +309,9 @@ files. Load one with <code><a href="../reference/cuvis_session.html">cuvis_sessi
 <h3 id="inspect-a-physical-slot">Inspect a physical slot<a class="anchor" aria-label="anchor" href="#inspect-a-physical-slot"></a>
 </h3>
 <p>An original slot can be missing. Select it before filtering gaps, and
-keep capture time separate from the SDK frame identifier. A single-pixel
-window lets you inspect the stored spectrum without an R copy of the
-full cube.</p>
+keep capture time separate from the SDK frame identifier. With a
+single-pixel window, the stored spectrum can be examined without copying
+the entire cube into R.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">index</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_slot_index.html">cuvis_slot_index</a></span><span class="op">(</span><span class="va">session</span>, slots <span class="op">=</span> <span class="fl">1L</span><span class="op">)</span></span>
 <span><span class="va">index</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slot"</span>, <span class="st">"status"</span>, <span class="st">"capture_time_ms"</span>, <span class="st">"frame_flags"</span><span class="op">)</span><span class="op">]</span></span>
@@ -424,8 +424,8 @@ calibration records before comparing the measurements.</p>
 <span><span class="va">cube</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/cuvis_get_cube.html">cuvis_get_cube</a></span><span class="op">(</span><span class="va">mesu</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/dim.html" class="external-link">dim</a></span><span class="op">(</span><span class="va">cube</span><span class="op">)</span>                        <span class="co"># e.g., c(100, 100, 61)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/attr.html" class="external-link">attr</a></span><span class="op">(</span><span class="va">cube</span>, <span class="st">"wavelengths"</span><span class="op">)</span>        <span class="co"># wavelengths in nm</span></span></code></pre></div>
-<p>You can subset bands, compute means, or use standard R array
-operations:</p>
+<p>Bands can be selected, means calculated and standard R array
+operations applied:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Unfiltered diagnostic, including all flagged values</span></span>
 <span><span class="va">band_means</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">cube</span>, <span class="fl">3</span>, <span class="va">mean</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>

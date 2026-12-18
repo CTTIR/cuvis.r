@@ -15,8 +15,8 @@ experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](h
 [cuvis.r](https://github.com/CTTIR/cuvis.r) ·
 [Suite](https://github.com/CTTIR/hyperloom)
 
-Start with the stored measurement. Check its slot, available channels
-and quality before deciding whether another reconstruction is
+Assess the slot, available channels and quality of the stored
+measurement before deciding whether another reconstruction is
 appropriate.
 
 ``` r
@@ -105,10 +105,10 @@ cropped matrix cannot determine the full-grid reindexing.
 
 ## Example 2. Can two time points be connected?
 
-Here a synthetic recording contains a dropped slot and one clock
-reversal. The two temperature warnings permit descriptive native reads
-where local words are clean. The stricter policy excludes those same
-frames. Retain the physical positions and elapsed milliseconds so a
+The synthetic recording in this example contains a dropped slot and one
+clock reversal. The two temperature warnings permit descriptive native
+reads where local words are clean. The stricter policy excludes those
+same frames. Retain the physical positions and elapsed milliseconds so a
 reader can see both gaps.
 
 ``` r
@@ -214,8 +214,8 @@ cuvis_init()
 
 ### Verify the reconstruction environment
 
-An installation path alone cannot tell you which build R loaded. For a
-repeat measurement, compare the running SDK with the exact build
+The installation path alone does not identify the build loaded by R. For
+a repeat measurement, compare the running SDK with the exact build
 recorded in a separate protocol. Include the approved library SHA-256 on
 Linux for an independent binary check. Keep settings, factory
 definitions and original reference files with the protocol.
@@ -245,9 +245,9 @@ print(session)
 ### Inspect a physical slot
 
 An original slot can be missing. Select it before filtering gaps, and
-keep capture time separate from the SDK frame identifier. A single-pixel
-window lets you inspect the stored spectrum without an R copy of the
-full cube.
+keep capture time separate from the SDK frame identifier. With a
+single-pixel window, the stored spectrum can be examined without copying
+the entire cube into R.
 
 ``` r
 
@@ -376,7 +376,8 @@ dim(cube)                        # e.g., c(100, 100, 61)
 attr(cube, "wavelengths")        # wavelengths in nm
 ```
 
-You can subset bands, compute means, or use standard R array operations:
+Bands can be selected, means calculated and standard R array operations
+applied:
 
 ``` r
 
