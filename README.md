@@ -291,6 +291,7 @@ cuvis_shutdown()
 | `cuvis_init()` | Initialise the CUVIS SDK (once per R process) |
 | `cuvis_is_initialized()` | Check if the SDK is initialised |
 | `cuvis_version()` | SDK version |
+| `cuvis_require_sdk()` | Require an approved build and optional library digest before opening a recording |
 | `cuvis_shutdown()` | Release SDK resources |
 | `cuvis_session(path)` | Load a `.cu3s` session file |
 | `cuvis_session_count(session, item_type)` | Count measurements, frames or references |

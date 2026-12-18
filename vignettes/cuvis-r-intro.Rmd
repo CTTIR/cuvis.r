@@ -52,8 +52,8 @@ knitr::opts_chunk$set(
 
 **CTTIR · Hyperspectral imaging** · [cuvis.r](https://github.com/CTTIR/cuvis.r) · [Suite](https://github.com/CTTIR/hyperloom)
 
-Start with the stored measurement. Check its slot, available channels and
-quality before deciding whether another reconstruction is appropriate.
+Assess the slot, available channels and quality of the stored measurement
+before deciding whether another reconstruction is appropriate.
 
 ```{r sdk-check, eval=TRUE}
 cuvis.r::cuvis_available()
@@ -123,10 +123,10 @@ A cropped matrix cannot determine the full-grid reindexing.
 
 ## Example 2. Can two time points be connected?
 
-Here a synthetic recording contains a dropped slot and one clock reversal.
-The two temperature warnings permit descriptive native reads where local
-words are clean. The stricter policy excludes those same frames. Retain the
-physical positions and elapsed milliseconds so a reader can see both gaps.
+The synthetic recording in this example contains a dropped slot and one clock
+reversal. The two temperature warnings permit descriptive native reads where
+local words are clean. The stricter policy excludes those same frames. Retain
+the physical positions and elapsed milliseconds so a reader can see both gaps.
 
 ```{r timing-data, eval=TRUE}
 frames <- data.frame(
@@ -203,6 +203,23 @@ library(cuvis.r)
 cuvis_init()
 ```
 
+### Verify the reconstruction environment
+
+The installation path alone does not identify the build loaded by R. For a
+repeat measurement, compare the running SDK with the exact build recorded in a
+separate protocol. Include the approved library SHA-256 on Linux for an
+independent binary check. Keep settings, factory definitions and original
+reference files with the protocol.
+
+```{r sdk-identity, eval=FALSE}
+protocol <- readRDS("approved-sdk.rds")
+runtime <- cuvis_require_sdk(protocol$version, protocol$sha256)
+```
+
+When a version changes, reconstruct identical pinned inputs separately.
+Compare the original and processed flag words as well as native values.
+A pixel with zero flags on both builds can still have different values.
+
 ### Load a Session File
 
 Cubert cameras store measurements in `.cu3s` session files. Load one
@@ -215,8 +232,9 @@ print(session)
 ### Inspect a physical slot
 
 An original slot can be missing. Select it before filtering gaps, and keep
-capture time separate from the SDK frame identifier. A single-pixel window
-lets you inspect the stored spectrum without an R copy of the full cube.
+capture time separate from the SDK frame identifier. With a single-pixel
+window, the stored spectrum can be examined without copying the entire cube
+into R.
 
 ```{r stored-slot}
 index <- cuvis_slot_index(session, slots = 1L)
@@ -320,7 +338,8 @@ dim(cube)                        # e.g., c(100, 100, 61)
 attr(cube, "wavelengths")        # wavelengths in nm
 ```
 
-You can subset bands, compute means, or use standard R array operations:
+Bands can be selected, means calculated and standard R array operations
+applied:
 
 ```{r ops}
 # Unfiltered diagnostic, including all flagged values
