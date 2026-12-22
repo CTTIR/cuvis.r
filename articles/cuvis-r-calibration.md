@@ -1,6 +1,12 @@
 # Calibration Workflow with cuvis.r
 
+Package maintainer R. Heller ([ORCID
+0000-0001-8006-9742](https://orcid.org/0000-0001-8006-9742))
+
 ![cuvis.r logo](figures/logo.svg)![cuvis.r logo](figures/logo-dark.svg)
+
+The Zenodo DOI `10.5281/zenodo.21889930` is reserved for `cuvis.r` and
+will resolve after publication.
 
 [![R-CMD-check](https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/CTTIR/cuvis.r/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/CTTIR/cuvis.r/actions/workflows/pkgdown.yaml/badge.svg)](https://cttir.github.io/cuvis.r/)
